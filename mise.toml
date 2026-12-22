@@ -41,3 +41,7 @@ run = [
   "cargo fmt --all",
   "cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged",
 ]
+
+[tasks.languages]
+description = "Rewrite docs/languages.md"
+run = "REWRITE_DOCS=1 cargo test -q -p hangshu --test languages"
