@@ -37,9 +37,12 @@ impl FileReport {
             .map(|language| (language, self.tally.counts(self.rule, |of, _| of == language)))
     }
 
-    /// The lines in `language` that have every one of `roles`.
-    pub fn counts_of(&self, language: Language, roles: Roles) -> Counts {
-        self.tally.counts(self.rule, |of, has| of == language && has.has(roles))
+    /// The same totals, split into lines of the same language and exactly the same roles.
+    pub fn parts(&self) -> impl Iterator<Item = (Language, Roles, Counts)> {
+        self.tally.parts().into_iter().map(|(language, roles)| {
+            let counts = self.tally.counts(self.rule, |of, has| (of, has) == (language, roles));
+            (language, roles, counts)
+        })
     }
 
     /// The lines that have every one of `roles`.

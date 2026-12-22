@@ -3,14 +3,14 @@ use std::{
     path::Path,
 };
 
-use hangshu::{Counter, Issue, Kind, Language, Line};
+use hangshu::{Counter, FileReport, Kind, Language, Line, Skip};
 use serde::Serialize;
 
 use crate::args::Format;
 
 #[derive(Serialize)]
 struct Record<'a> {
-    path: String,
+    path: &'a str,
     line: u32,
     kind: Kind,
     language: Language,
@@ -18,18 +18,20 @@ struct Record<'a> {
     roles: Vec<&'a str>,
 }
 
-/// Prints one row per line of `bytes`, and returns the issues found.
+/// Prints one row per line of `bytes`.
 pub(crate) fn write(
     out: &mut impl Write,
     format: Format,
     path: &Path,
-    language: Language,
     bytes: &[u8],
-) -> io::Result<Vec<Issue>> {
-    let mut lines: Vec<Line> = Vec::new();
-    let issues = Counter::new().scan(language, bytes, |line| lines.push(line));
-    let record = |line: &Line| Record {
-        path: path.display().to_string(),
+) -> io::Result<Result<FileReport, Skip>> {
+    let mut lines: Vec<(Line, String)> = Vec::new();
+    let counted = Counter::new().inspect(path, bytes, |line, text| {
+        lines.push((line, String::from_utf8_lossy(text).into_owned()));
+    });
+    let name = path.display().to_string();
+    let record = |(line, _): &(Line, String)| Record {
+        path: &name,
         line: line.number,
         kind: line.kind,
         language: line.language,
@@ -39,13 +41,11 @@ pub(crate) fn write(
     match format {
         Format::Table => {
             let digits = lines.len().to_string().len();
-            let names = lines.iter().map(|line| line.language.name().chars().count());
+            let names = lines.iter().map(|(line, _)| line.language.name().chars().count());
             let width = names.max().unwrap_or(0);
-            for (line, text) in lines.iter().zip(bytes.split(|&byte| byte == b'\n')) {
-                let (number, language) = (line.number, line.language);
-                let text = String::from_utf8_lossy(text);
-                let row =
-                    format!("{number:digits$}  {:7}  {language:width$}  {text}", kind(line.kind));
+            for (line, text) in &lines {
+                let (number, kind, language) = (line.number, kind(line.kind), line.language);
+                let row = format!("{number:digits$}  {kind:7}  {language:width$}  {text}");
                 writeln!(out, "{}", row.trim_end())?;
             }
         }
@@ -61,12 +61,12 @@ pub(crate) fn write(
         }
         Format::Csv => {
             writeln!(out, "line,kind,language")?;
-            for line in &lines {
+            for (line, _) in &lines {
                 writeln!(out, "{},{},{}", line.number, kind(line.kind), line.language)?;
             }
         }
     }
-    Ok(issues)
+    Ok(counted)
 }
 
 const fn kind(kind: Kind) -> &'static str {

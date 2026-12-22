@@ -131,6 +131,15 @@ fn json_adds_up_and_lines_show_every_line() {
 4  comment  Markdown  ```
 ";
     check(&root, &["--lines", "b/c.md"], "", 0, lines, "");
+    fs::write(root.join("wide.rs"), b"\xff\xfex\0\n\0/\0/\0a\0").unwrap();
+    check(
+        &root,
+        &["--lines", "wide.rs"],
+        "",
+        0,
+        "1  code     Rust  x\n2  comment  Rust  //a\n",
+        "",
+    );
 }
 
 #[test]

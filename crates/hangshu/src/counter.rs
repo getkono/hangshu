@@ -80,6 +80,22 @@ impl Counter {
         self.count_below(path, path, bytes)
     }
 
+    /// As [`Counter::count`], also calling `each` with every line and its text, without the
+    /// newline.
+    pub fn inspect(
+        &self,
+        path: &Path,
+        bytes: &[u8],
+        mut each: impl FnMut(Line, &[u8]),
+    ) -> Result<FileReport, Skip> {
+        let text = decode::decode(bytes).ok_or(Skip::Binary)?;
+        let detection = self.registry.detect(path, &text.bytes).ok_or(Skip::Unrecognized)?;
+        let mut rows = text.bytes.split(|&byte| byte == b'\n');
+        Ok(self.report(detection, path, path, &text, |line| {
+            each(line, rows.next().unwrap_or_default());
+        }))
+    }
+
     /// As [`Counter::count`], where `below` is the part of `path` that says what the file is for.
     pub(crate) fn count_below(
         &self,
@@ -89,7 +105,7 @@ impl Counter {
     ) -> Result<FileReport, Skip> {
         let text = decode::decode(bytes).ok_or(Skip::Binary)?;
         let detection = self.registry.detect(path, &text.bytes).ok_or(Skip::Unrecognized)?;
-        Ok(self.report(detection, path, below, &text))
+        Ok(self.report(detection, path, below, &text, |_| {}))
     }
 
     /// The languages it counts.
@@ -104,7 +120,7 @@ impl Counter {
             encoding: Encoding::Utf8,
             valid: false,
         });
-        self.report(language.into(), Path::new(""), Path::new(""), &text)
+        self.report(language.into(), Path::new(""), Path::new(""), &text, |_| {})
     }
 
     /// Calls `each` for every line of `text` in order, and returns the issues found.
@@ -147,6 +163,7 @@ impl Counter {
         path: &Path,
         below: &Path,
         text: &decode::Text<'_>,
+        mut each: impl FnMut(Line),
     ) -> FileReport {
         let Detection { language, candidates } = detection;
         let mut tally = Tally::default();
@@ -163,6 +180,7 @@ impl Counter {
                 flush(run.replace((line.language, line.roles)), &mut histogram);
             }
             histogram[usize::from(line.facts.bits())] += 1;
+            each(line);
         });
         flush(run, &mut histogram);
         let mut issues = found.issues;

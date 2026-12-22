@@ -59,7 +59,8 @@ struct Worker<'a> {
     counter: &'a Counter,
     total: &'a Mutex<(TreeReport, Attributes)>,
     report: TreeReport,
-    attributes: Vec<PathBuf>,
+    /// Each `.gitattributes` found: its directory and its text.
+    attributes: Vec<(PathBuf, String)>,
     buffer: Vec<u8>,
 }
 
@@ -69,13 +70,15 @@ impl<'a> Worker<'a> {
         Self { counter, total, report, attributes, buffer }
     }
 
-    /// Counts the file at `path`, `below` its root.
-    fn count(&mut self, path: &Path, below: &Path) {
-        if path.file_name().is_some_and(|name| name == ".gitattributes") {
-            self.attributes.push(path.to_owned());
+    /// Counts the file at `source`, reported as `path`, which is `below` its root.
+    fn count(&mut self, source: &Path, path: &Path, below: &Path) {
+        if path.file_name().is_some_and(|name| name == ".gitattributes")
+            && let Ok(text) = std::fs::read_to_string(source)
+        {
+            self.attributes.push((path.parent().unwrap_or(Path::new("")).to_owned(), text));
         }
         let counted = if self.counter.languages().may_detect(path) {
-            read(path, &mut self.buffer)
+            read(source, &mut self.buffer)
                 .map_err(Skip::Unreadable)
                 .and_then(|()| self.counter.count_below(path, below, &self.buffer))
         } else {
@@ -94,10 +97,8 @@ impl Drop for Worker<'_> {
         let Ok(mut total) = self.total.lock() else { return };
         total.0.files.append(&mut self.report.files);
         total.0.skipped.append(&mut self.report.skipped);
-        for path in self.attributes.drain(..) {
-            if let Ok(text) = std::fs::read_to_string(&path) {
-                total.1.add(path.parent().unwrap_or(Path::new("")), &text);
-            }
+        for (directory, text) in self.attributes.drain(..) {
+            total.1.add(&directory, &text);
         }
     }
 }
@@ -141,7 +142,7 @@ pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, ignore:
                     let (path, depth) = (entry.path(), entry.depth());
                     let root = path.ancestors().nth(depth).filter(|_| depth > 0);
                     let below = root.and_then(|root| path.strip_prefix(root).ok());
-                    worker.count(path, below.unwrap_or(path));
+                    worker.count(path, path, below.unwrap_or(path));
                 }
                 Ok(_) => {}
                 Err(error) => {
@@ -167,18 +168,25 @@ fn unreadable(error: ignore::Error) -> (PathBuf, io::Error) {
 }
 
 impl Counter {
-    /// Counts the files at `paths`, on every core.
+    /// Counts `files`, each a path from `root`, on every core.
     ///
-    /// Directories in a relative path say what a file is for, as with [`Counter::count`].
-    pub fn count_paths<P: AsRef<Path> + Sync>(&self, paths: &[P]) -> TreeReport {
+    /// They are reported by the paths given, and only the directories in those say what a file is
+    /// for. `root` may be empty.
+    pub fn count_files<P: AsRef<Path> + Sync>(
+        &self,
+        root: impl AsRef<Path>,
+        files: &[P],
+    ) -> TreeReport {
+        let root = root.as_ref();
         let (total, next) = (Mutex::default(), AtomicUsize::new(0));
         let threads = std::thread::available_parallelism().map_or(1, usize::from);
         std::thread::scope(|scope| {
-            for _ in 0..threads.min(paths.len()) {
+            for _ in 0..threads.min(files.len()) {
                 scope.spawn(|| {
                     let mut worker = Worker::new(self, &total);
-                    while let Some(path) = paths.get(next.fetch_add(1, Ordering::Relaxed)) {
-                        worker.count(path.as_ref(), path.as_ref());
+                    while let Some(file) = files.get(next.fetch_add(1, Ordering::Relaxed)) {
+                        let file = file.as_ref();
+                        worker.count(&root.join(file), file, file);
                     }
                 });
             }

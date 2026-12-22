@@ -35,6 +35,16 @@ impl Tally {
         languages
     }
 
+    pub(crate) fn parts(&self) -> Vec<(Language, Roles)> {
+        let mut parts = Vec::new();
+        for entry in &self.0 {
+            if !parts.contains(&(entry.language, entry.roles)) {
+                parts.push((entry.language, entry.roles));
+            }
+        }
+        parts
+    }
+
     pub(crate) fn counts(&self, rule: Rule, matches: impl Fn(Language, Roles) -> bool) -> Counts {
         let mut counts = Counts::default();
         for entry in self.0.iter().filter(|entry| matches(entry.language, entry.roles)) {

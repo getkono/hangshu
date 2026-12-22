@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use hangshu::{Counter, Language, Registry, Skip, TreeReport, Walk};
+use hangshu::{Counter, Language, Skip, TreeReport, Walk};
 
 use crate::{
     args::{Args, Format},
@@ -63,7 +63,7 @@ fn count(args: &Args) -> Result<TreeReport, Error> {
     let counter = Counter::new();
     if let Some(list) = &args.files_from {
         let list = if list == Path::new("-") { stdin()? } else { fs::read(list)? };
-        return Ok(counter.count_paths(&split(&list, if args.null { 0 } else { b'\n' })));
+        return Ok(counter.count_files("", &split(&list, if args.null { 0 } else { b'\n' })));
     }
     let (dashes, paths): (Vec<_>, Vec<_>) =
         args.paths.iter().partition(|path| *path == Path::new("-"));
@@ -105,17 +105,14 @@ fn lines(args: &Args, out: &mut impl Write) -> Result<bool, Error> {
         } else {
             (path, fs::read(path))
         };
-        let result = bytes.map_err(Skip::Unreadable).and_then(|bytes| {
-            let detection = Registry::builtin().detect(name, &bytes).ok_or(Skip::Unrecognized)?;
-            Ok((detection.language, bytes))
-        });
-        match result {
-            Ok((language, bytes)) => {
-                let issues = output::lines::write(out, args.format, name, language, &bytes)?;
-                clean &= issues.is_empty() || !args.strict;
-                for issue in issues {
-                    eprintln!("hangshu: {}:{}: {issue}", name.display(), issue.line().unwrap_or(1));
-                }
+        let counted = match bytes {
+            Ok(bytes) => output::lines::write(out, args.format, name, &bytes)?,
+            Err(error) => Err(Skip::Unreadable(error)),
+        };
+        match counted {
+            Ok(file) => {
+                clean &= file.issues.is_empty() || !args.strict;
+                output::issues(&file);
             }
             Err(skip) => {
                 clean = false;

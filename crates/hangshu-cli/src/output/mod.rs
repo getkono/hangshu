@@ -63,10 +63,12 @@ pub(crate) fn languages(args: &Args, report: &TreeReport) -> Vec<Row> {
     for file in &report.files {
         let own = file.language.name();
         rows.entry(own).or_default().files += 1;
-        for (language, counts) in file.languages() {
+        for (language, roles, counts) in file.parts() {
             let row = rows.entry(if args.compact { own } else { language.name() }).or_default();
             row.counts += counts;
-            row.tests += file.counts_of(language, Roles::TEST);
+            if roles.has(Roles::TEST) {
+                row.tests += counts;
+            }
         }
     }
     let named = rows.into_iter().map(|(name, row)| Row { name: name.to_owned(), ..row });
@@ -97,13 +99,11 @@ pub(crate) fn notices(args: &Args, report: &TreeReport) -> Result<bool, Error> {
             eprintln!("hangshu: {}: {skip}", path.display());
         }
     }
-    let flagged = report.files.iter().filter(|file| !file.issues.is_empty());
     let mut problems = 0;
-    for file in flagged {
+    for file in report.files.iter().filter(|file| !file.issues.is_empty()) {
         problems += 1;
-        for issue in file.issues.iter().filter(|_| args.issues) {
-            let line = issue.line().map_or(String::new(), |line| format!(":{line}"));
-            eprintln!("hangshu: {}{line}: {issue}", file.path.display());
+        if args.issues {
+            issues(file);
         }
     }
     if problems > 0 && !args.issues {
@@ -111,4 +111,11 @@ pub(crate) fn notices(args: &Args, report: &TreeReport) -> Result<bool, Error> {
         eprintln!("hangshu: {problems} {files} counted with problems; --issues lists them");
     }
     Ok(unreadable == 0 && !(args.strict && problems > 0))
+}
+
+pub(crate) fn issues(file: &FileReport) {
+    for issue in &file.issues {
+        let line = issue.line().map_or(String::new(), |line| format!(":{line}"));
+        eprintln!("hangshu: {}{line}: {issue}", file.path.display());
+    }
 }
