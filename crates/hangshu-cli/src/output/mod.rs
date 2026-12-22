@@ -1,0 +1,114 @@
+//! Reports as text: data on standard output, notices on standard error.
+
+pub(crate) mod csv;
+pub(crate) mod json;
+pub(crate) mod lines;
+pub(crate) mod table;
+
+use std::collections::BTreeMap;
+
+use hangshu::{Counts, FileReport, Roles, Skip, TreeReport};
+
+use crate::{
+    args::{Args, Sort},
+    run::Error,
+};
+
+/// One row of a report.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Row {
+    pub(crate) name: String,
+    pub(crate) files: u64,
+    pub(crate) counts: Counts,
+    pub(crate) tests: Counts,
+}
+
+impl Row {
+    fn of(file: &FileReport) -> Self {
+        Self {
+            name: file.path.display().to_string(),
+            files: 1,
+            counts: file.counts(),
+            tests: file.role(Roles::TEST),
+        }
+    }
+
+    fn add(&mut self, other: &Self) {
+        self.files += other.files;
+        self.counts += other.counts;
+        self.tests += other.tests;
+    }
+}
+
+fn sort(args: &Args, rows: &mut [Row]) {
+    rows.sort_by(|a, b| {
+        let key = |row: &Row| match args.sort {
+            Sort::Name => 0,
+            Sort::Files => row.files,
+            Sort::Lines => row.counts.lines(),
+            Sort::Code => row.counts.code,
+            Sort::Comments => row.counts.comments,
+            Sort::Blanks => row.counts.blanks,
+        };
+        key(b).cmp(&key(a)).then_with(|| a.name.cmp(&b.name))
+    });
+    if args.reverse {
+        rows.reverse();
+    }
+}
+
+/// One row per language. A file counts towards its own language only.
+pub(crate) fn languages(args: &Args, report: &TreeReport) -> Vec<Row> {
+    let mut rows: BTreeMap<&str, Row> = BTreeMap::new();
+    for file in &report.files {
+        let own = file.language.name();
+        rows.entry(own).or_default().files += 1;
+        for (language, counts) in file.languages() {
+            let row = rows.entry(if args.compact { own } else { language.name() }).or_default();
+            row.counts += counts;
+            row.tests += file.counts_of(language, Roles::TEST);
+        }
+    }
+    let named = rows.into_iter().map(|(name, row)| Row { name: name.to_owned(), ..row });
+    let mut rows: Vec<_> = named.collect();
+    sort(args, &mut rows);
+    rows
+}
+
+pub(crate) fn files(args: &Args, report: &TreeReport) -> Vec<Row> {
+    let mut rows: Vec<_> = report.files.iter().map(Row::of).collect();
+    sort(args, &mut rows);
+    rows
+}
+
+pub(crate) fn total(report: &TreeReport) -> Row {
+    let mut total = Row { name: "Total".to_owned(), ..Row::default() };
+    report.files.iter().for_each(|file| total.add(&Row::of(file)));
+    total
+}
+
+/// Says what was not counted, or not with certainty. Returns whether the command succeeded.
+pub(crate) fn notices(args: &Args, report: &TreeReport) -> Result<bool, Error> {
+    let mut unreadable = 0;
+    for (path, skip) in &report.skipped {
+        let failed = matches!(skip, Skip::Unreadable(_));
+        unreadable += u32::from(failed);
+        if failed || args.issues {
+            eprintln!("hangshu: {}: {skip}", path.display());
+        }
+    }
+    let flagged = report.files.iter().filter(|file| !file.issues.is_empty());
+    let mut problems = 0;
+    for file in flagged {
+        problems += 1;
+        for issue in file.issues.iter().filter(|_| args.issues) {
+            let line = issue.line().map_or(String::new(), |line| format!(":{line}"));
+            eprintln!("hangshu: {}{line}: {issue}", file.path.display());
+        }
+    }
+    if problems > 0 && !args.issues {
+        let files = if problems == 1 { "file" } else { "files" };
+        eprintln!("hangshu: {problems} {files} counted with problems; --issues lists them");
+    }
+    Ok(unreadable == 0 && !(args.strict && problems > 0))
+}
