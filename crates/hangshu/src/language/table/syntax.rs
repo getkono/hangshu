@@ -62,16 +62,14 @@ pub(super) const JSX: &[Token] =
 
 pub(super) const HASH_ONLY: &[Token] = &[HASH];
 pub(super) const HASH_QUOTES: &[Token] = &[HASH, DOUBLE, SINGLE];
-const STRING_PREFIXES: &[&str] = &[
-    "r", "u", "b", "f", "t", "R", "U", "B", "F", "T", "rb", "br", "rf", "fr", "Rb", "bR", "BR",
-    "RB", "rB", "Br", "FR", "fR", "Fr", "rF", "Rf", "RF", "rt", "tr",
-];
+/// Those a docstring may have; an f-string or bytes document nothing.
+const DOC_PREFIXES: &[&str] = &["r", "u", "R", "U"];
 pub(super) const PYTHON: &[Token] = &[
     HASH,
-    TRIPLE.doc().prefixed(STRING_PREFIXES),
-    TRIPLE_SINGLE.doc().prefixed(STRING_PREFIXES),
-    DOUBLE,
-    SINGLE,
+    TRIPLE.doc().prefixed(DOC_PREFIXES),
+    TRIPLE_SINGLE.doc().prefixed(DOC_PREFIXES),
+    DOUBLE.doc().prefixed(DOC_PREFIXES),
+    SINGLE.doc().prefixed(DOC_PREFIXES),
 ];
 pub(super) const POD: [Token; 7] = [
     Token::block("=begin", "=end").at(At::LineStart).doc(),

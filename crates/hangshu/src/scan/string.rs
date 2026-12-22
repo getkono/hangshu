@@ -14,11 +14,12 @@ impl<S: Sink> Scan<'_, S> {
         let Shape::Str { close, escape, multiline, hole, greedy } = token.shape else { return };
         let line = self.line;
         self.code_to(found.start);
-        let facts = if token.doc && self.is_statement(found.start) {
-            Facts::STRING | Facts::DOC
-        } else {
-            Facts::STRING
-        };
+        let facts =
+            if token.doc && (!token.documents_as_statement() || self.is_statement(found.start)) {
+                Facts::STRING | Facts::DOC
+            } else {
+                Facts::STRING
+            };
         self.facts |= facts;
         self.at = found.end;
         let open = std::mem::replace(&mut self.open, facts);
@@ -77,8 +78,9 @@ impl<S: Sink> Scan<'_, S> {
             self.at += 1;
         } else if self.holes < MAX_HOLES {
             self.holes += 1;
-            let open = std::mem::take(&mut self.open);
+            let (open, brackets) = (std::mem::take(&mut self.open), self.brackets);
             self.code(Some(hole));
+            self.brackets = brackets;
             self.open = open;
             self.facts |= open;
             self.holes -= 1;
@@ -88,9 +90,8 @@ impl<S: Sink> Scan<'_, S> {
 
     /// Whether a string starting at `at` is a statement of its own, so documentation.
     fn is_statement(&self, at: usize) -> bool {
-        let inside =
-            self.last.checked_sub(1).is_some_and(|last| b"([{,\\".contains(&self.source[last]));
-        !inside && self.ink(self.line_start, at).is_none()
+        let continues = self.last.checked_sub(1).is_some_and(|last| self.source[last] == b'\\');
+        self.brackets == 0 && !continues && self.ink(self.line_start, at).is_none()
     }
 
     /// A construct that ends at the exact bytes `close`, whatever comes before them.

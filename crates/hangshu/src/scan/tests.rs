@@ -974,3 +974,48 @@ fn nesting_stops_somewhere() {
         ["Rust", "Rust", "Markdown", "Markdown"]
     );
 }
+
+#[test]
+fn a_string_documents_only_as_a_statement() {
+    check(
+        "Python",
+        &[],
+        r#"
+        d|"Module."
+        c|class A:
+        d|    'Says "hi".'
+        c|    x = "a"
+        d|    """Of x."""
+        c|    y = ("a"
+        c|         "b" + [
+        c|         """c
+        c|         """])
+        d|    r"Of y."
+        c|    f"nothing"
+        c|    b"nothing"
+        c|    z = "a" \
+        c|        "b"
+        c|    "%s" % z
+        c|    w = {"a": 1 if z else
+        c|         "b"}
+        c|    v = f"""{(1,
+        c|    """
+        d|    "Of v."
+    "#
+        .trim_end(),
+    );
+    check(
+        "GraphQL",
+        &[],
+        r#"
+        d|"""A type."""
+        c|type A {
+        d|  """
+        d|  A field.
+        d|  """
+        c|  a(b: String = """c"""): Int
+        c|}
+    "#
+        .trim_end(),
+    );
+}

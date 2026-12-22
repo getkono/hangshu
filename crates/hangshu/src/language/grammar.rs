@@ -1,6 +1,6 @@
 use super::{
     Definition, Token,
-    token::{Escape, Shape},
+    token::{At, Escape, Shape},
 };
 use crate::simd::ByteSet;
 
@@ -14,6 +14,8 @@ pub(crate) struct Grammar {
     pub(crate) markers: Vec<&'static str>,
     /// Whether ` * ` continues a block comment.
     pub(crate) starred: bool,
+    /// Whether a string is documentation when it is a statement, so outside every bracket.
+    pub(crate) docstrings: bool,
 }
 
 impl Grammar {
@@ -46,7 +48,8 @@ impl Grammar {
         let markers: Vec<_> = lines.map(|token| token.open.trim()).filter(symbolic).collect();
         let starred = markers.contains(&"//")
             && definition.syntax.iter().any(|token| token.open.starts_with("/*"));
-        Self { heads, groups, events: ByteSet::new(events), markers, starred }
+        let docstrings = definition.syntax.iter().any(Token::documents_as_statement);
+        Self { heads, groups, events: ByteSet::new(events), markers, starred, docstrings }
     }
 
     pub(crate) fn tokens(&self, head: u8) -> &[Token] {
@@ -58,6 +61,10 @@ impl Grammar {
 }
 
 impl Token {
+    pub(crate) fn documents_as_statement(&self) -> bool {
+        self.doc && self.at != At::FirstOnLine && matches!(self.shape, Shape::Str { .. })
+    }
+
     /// The bytes that matter once inside the token.
     fn inner_bytes(&self, events: &mut Vec<u8>) {
         match self.shape {

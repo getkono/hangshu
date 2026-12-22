@@ -7,6 +7,19 @@ use crate::{
 
 const ZERO_WIDTH: [char; 5] = ['\u{200b}', '\u{200c}', '\u{200d}', '\u{2060}', '\u{feff}'];
 
+/// What each byte of code adds to the number of open brackets. A table, as code comes in spans too
+/// short for SIMD, and docstrings make every one of them count.
+const NESTING: [i8; 256] = {
+    let mut table = [0; 256];
+    table[b'(' as usize] = 1;
+    table[b'[' as usize] = 1;
+    table[b'{' as usize] = 1;
+    table[b')' as usize] = -1;
+    table[b']' as usize] = -1;
+    table[b'}' as usize] = -1;
+    table
+};
+
 pub(super) struct Scan<'a, S> {
     pub(super) context: Context<'a>,
     pub(super) sink: &'a mut S,
@@ -32,6 +45,8 @@ pub(super) struct Scan<'a, S> {
     /// How many string holes, or embedded languages, this is inside.
     pub(super) holes: u32,
     pub(super) depth: u32,
+    /// How many brackets are open, where docstrings make that matter.
+    pub(super) brackets: i32,
 }
 
 /// Where a token was found: its first byte, one past its opener, and its repeat count.
@@ -75,6 +90,7 @@ impl<'a, S: Sink> Scan<'a, S> {
             misses: 0,
             holes: 0,
             depth: 0,
+            brackets: 0,
         }
     }
 
@@ -152,8 +168,18 @@ impl<'a, S: Sink> Scan<'a, S> {
         if let Some(at) = self.ink(self.at, to) {
             self.facts |= Facts::CODE;
             self.last = at + 1;
+            if self.grammar.docstrings {
+                self.count_brackets(at + 1);
+            }
         }
         self.at = to;
+    }
+
+    #[inline(never)]
+    fn count_brackets(&mut self, to: usize) {
+        let code = &self.source[self.at..to];
+        let change: i32 = code.iter().map(|&byte| i32::from(NESTING[usize::from(byte)])).sum();
+        self.brackets = (self.brackets + change).max(0);
     }
 
     /// Ends the current line at the newline at `at`.

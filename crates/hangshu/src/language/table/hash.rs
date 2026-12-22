@@ -33,7 +33,7 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("Gherkin (Cucumber)").extensions(&["feature"]).syntax(HASH_ONLY),
     Definition::new("Git Attributes").extensions(&["gitattributes"]).syntax(&[Token::line("#").at(At::FirstOnLine)]),
     Definition::new("Gnuplot").extensions(&["gp", "gnu", "gnuplot", "plt"]).syntax(HASH_QUOTES),
-    Definition::new("GraphQL").extensions(&["gql", "graphql"]).syntax(&[HASH, TRIPLE.doc(), DOUBLE]),
+    Definition::new("GraphQL").extensions(&["gql", "graphql"]).syntax(&[HASH, TRIPLE.doc().at(At::FirstOnLine), TRIPLE, DOUBLE]),
     Definition::new("Gwion").extensions(&["gw"]).syntax(&[SHEBANG, DOUBLE]),
     Definition::new("Hex0").extensions(&["hex0"]).syntax(&[HASH, Token::line(";")]),
     Definition::new("Hex1").extensions(&["hex1"]).syntax(&[HASH, Token::line(";")]),
