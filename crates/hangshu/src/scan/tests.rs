@@ -1019,3 +1019,168 @@ fn a_string_documents_only_as_a_statement() {
         .trim_end(),
     );
 }
+
+#[test]
+fn every_verified_language_keeps_its_strings() {
+    contained(
+        "C Header",
+        "// note",
+        &[r#"#define A "/*""#, r"#define B '\''", "#define C \\\n  \"//\""],
+    );
+    contained("C++ Header", "// note", &["auto a = R\"x(\n//)\" /*\n)x\";", r#"auto b = "/*";"#]);
+    contained(
+        "C3",
+        "// note",
+        &[r#"String a = "/*";"#, "String b = `\n// \"\n`;", "char c = '\"';"],
+    );
+    contained(
+        "Dart",
+        "// note",
+        &[
+            "a = '''\n// \"\n''';",
+            r#"b = r'\';"#,
+            r#"b = [r"\", r'/*']; bar'//';"#,
+            "b = r'''\n\\''' + '//';",
+            r#"c = "/*";"#,
+            "d = \"\"\"\n/*\n\"\"\";",
+        ],
+    );
+    contained("GNU Style Assembly", "/* note */", &[r#".ascii "/*""#, r#".string "\"/*""#]);
+    contained(
+        "Groovy",
+        "// note",
+        &["def a = '''\n/*\n'''", r#"def b = "/*""#, "def c = \"\"\"\n//\n\"\"\""],
+    );
+    contained(
+        "Java",
+        "// note",
+        &["var a = \"\"\"\n  /* \"\n  \"\"\";", "char b = '\"';", r#"var c = "\"/*";"#],
+    );
+    contained("JSX", "// note", &["a = <b c=\"/*\" />;", "d = `\n//\n`;", r#"e = /["]/;"#]);
+    contained("Odin", "// note", &["a := `\n/* \"\n`", "b := '\"'", r#"c := "/*""#]);
+    contained(
+        "Scala",
+        "// note",
+        &["val a = \"\"\"\n/* \\\"\"\"", "val b = '\"'", r#"val c = "/*""#],
+    );
+    contained(
+        "Swift",
+        "// note",
+        &["let a = \"\"\"\n/*\n\"\"\"", r##"let b = #"\"/*"#"##, r#"let c = "/*""#],
+    );
+    contained("TSX", "// note", &["a = <b c=\"/*\" />;", "d = `\n//\n`;", "let e: F<\"/*\">;"]);
+    contained("HCL", "# note", &["a = <<A\n# \"\n/*\nA", "b = <<-A\n/*\n  A", r#"c = "/*""#]);
+    contained("FORTRAN Modern", "! note", &["a = '!'", "b = \"it's !\"", "c = 'it''s !'"]);
+    contained(
+        "CMake",
+        "# note",
+        &["set(a \"\n# b\n\")", "set(c [=[\n# ]]\n]=])", "set(d \"\\\"#\")"],
+    );
+    contained("Julia", "# note", &["a = \"\"\"\n# \"\n\"\"\"", "b = '\"'", "c = \"#=\"", "d = e'"]);
+    contained("Shell", "# note", &["cat <<A\n# '\nA", "a='\n# b\n'", "echo $#"]);
+    contained("Zsh", "# note", &["cat <<A\n# '\nA", "a='\n# b\n'", "echo $#"]);
+    contained(
+        "F#",
+        "// note",
+        &["let a = \"\"\"\n(* \"\n\"\"\"", "let b = @\"\\\"", "let c = '\"'", "let d' = 1"],
+    );
+    contained(
+        "OCaml",
+        "(* note *)",
+        &[
+            "let a = \"(*\"",
+            "let b = '\"'",
+            "let c = {|\n(* \"\n|}",
+            "let d = {x|\n|}(*\n|x}",
+            "let e = {f=(a||b)}",
+        ],
+    );
+    contained("Pascal", "// note", &["a := '{';", "b := 'it''s (*';", "c := '//';"]);
+    contained(
+        "CSS",
+        "/* note */",
+        &["a { b: \"/*\" }", "a::after { content: '/*' }", "a { b: '\\'/*' }"],
+    );
+    check(
+        "Swift",
+        &[],
+        "
+        #|/* a /* b */
+        #|c */
+        c|let d = 1
+    "
+        .trim_end(),
+    );
+    check(
+        "Julia",
+        &[],
+        "
+        #|#= a #= b =#
+        #|c =#
+        c|d = 1
+    "
+        .trim_end(),
+    );
+    check(
+        "CMake",
+        &[],
+        "
+        #|#[[ a
+        #|b ]]
+        c|c()
+    "
+        .trim_end(),
+    );
+    check(
+        "Pascal",
+        &[],
+        "
+        #|{ a
+        #|b }
+        #|(* c
+        #|*)
+        c|d := 1;
+    "
+        .trim_end(),
+    );
+    check(
+        "Svelte",
+        &["JavaScript", "CSS"],
+        "
+        c|<script>
+        #0|  // a
+        c0|  b = '</p>';
+        c|</script>
+        c|<p>{b}</p>
+        #|<!-- c -->
+        c|<style>
+        #1|  /* d */
+        c|</style>
+    "
+        .trim_end(),
+    );
+    check(
+        "MDX",
+        &["JavaScript"],
+        "
+        #|# a
+        #|```js
+        c0|b = 1
+        #0|// c
+        #|```
+    "
+        .trim_end(),
+    );
+    check(
+        "Ruby HTML",
+        &["Ruby"],
+        "
+        c|<%
+        #0|  # a
+        c0|  b = '%'
+        c|%>
+        #|<!-- c -->
+    "
+        .trim_end(),
+    );
+}

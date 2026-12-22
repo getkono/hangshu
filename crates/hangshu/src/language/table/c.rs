@@ -35,7 +35,7 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("CUDA").extensions(&["cu"]).syntax(CPP),
     Definition::new("CUE").extensions(&["cue"]).syntax(&[SLASHES, Token::string("#\"", "\"#").multiline(), DOUBLE, SINGLE, TRIPLE]),
     Definition::new("D").extensions(&["d"]).syntax(&[SHEBANG, SLASHES, STARS, Token::block("/+", "+/").nested("/+"), Token::string("`", "`").multiline(), Token::string("\"", "\"").multiline().prefixed(&["r"]).escape(b'\\'), CHAR]).verified(),
-    Definition::new("Dart").extensions(&["dart"]).syntax(&[SLASHES_DOC, STARS_DOC, SLASHES, STARS_NESTED, TRIPLE, TRIPLE_SINGLE, DOUBLE, SINGLE]).verified(),
+    Definition::new("Dart").extensions(&["dart"]).syntax(&[SLASHES_DOC, STARS_DOC, SLASHES, STARS_NESTED, Token::string("r\"\"\"", "\"\"\"").multiline().at(At::NotInWord), Token::string("r'''", "'''").multiline().at(At::NotInWord), Token::string("r\"", "\"").at(At::NotInWord), Token::string("r'", "'").at(At::NotInWord), TRIPLE, TRIPLE_SINGLE, DOUBLE, SINGLE]).verified(),
     Definition::new("Device Tree").extensions(&["dts", "dtsi", "dtso"]).syntax(C_LIKE),
     Definition::new("Dream Maker").extensions(&["dm", "dme"]).syntax(&[SLASHES, STARS_NESTED, DOUBLE, Token::string("{\"", "\"}").multiline(), SINGLE]),
     Definition::new("Factor").extensions(&["factor"]).syntax(&[Token::line("!"), SHEBANG, STARS]),

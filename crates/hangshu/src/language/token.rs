@@ -36,6 +36,8 @@ pub enum At {
     AloneOnLine,
     /// At the start of a shell word.
     WordStart,
+    /// Not directly after a letter, a digit or `_`.
+    NotInWord,
     /// Not next to another operator character, as in Haskell's `-->`.
     NotInOperator,
     /// At the first byte of the file; the closer must then start a line.
@@ -81,8 +83,10 @@ pub(crate) enum Shape {
     },
     /// Three or more quotes, closed by as many.
     QuoteRun,
-    /// `R"xy( … )xy"`.
-    Delimited,
+    /// `R"xy( … )xy"`, or with `braces` `{xy| … |xy}`.
+    Delimited {
+        braces: bool,
+    },
     Char {
         primed: bool,
     },
@@ -172,7 +176,12 @@ impl Token {
 
     /// C++'s `R"tag( … )tag"`.
     pub const fn delimited() -> Self {
-        Self::new("\"", Shape::Delimited).prefixed(&["R"])
+        Self::new("\"", Shape::Delimited { braces: false }).prefixed(&["R"])
+    }
+
+    /// OCaml's `{tag| … |tag}`.
+    pub const fn delimited_braces() -> Self {
+        Self::new("{", Shape::Delimited { braces: true })
     }
 
     /// A character literal. A quote that does not form one is code.

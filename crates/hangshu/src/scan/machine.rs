@@ -288,9 +288,11 @@ impl<'a, S: Sink> Scan<'a, S> {
                     self.at += 1;
                 }
             }
-            Shape::Delimited => {
+            Shape::Delimited { braces } => {
                 let tag = &self.source[at + 1..found.end - 1];
-                let close = [b")", tag, b"\""].concat();
+                let (before, after): (&[u8], &[u8]) =
+                    if braces { (b"|", b"}") } else { (b")", b"\"") };
+                let close = [before, tag, after].concat();
                 self.fenced(found, &close, Facts::STRING);
             }
             Shape::Skip => self.code_to(found.end + usize::from(self.byte(found.end) != b'\n')),
@@ -343,10 +345,15 @@ impl<'a, S: Sink> Scan<'a, S> {
                 }
                 found.fill = found.end - at;
             }
-            Shape::Delimited => {
+            Shape::Delimited { braces } => {
                 let tag = self.source[found.end..].iter().take(17);
-                let length = tag.clone().position(|&byte| byte == b'(')?;
-                if tag.take(length).any(|byte| b" )\\\t\n\"".contains(byte)) {
+                let opener = if braces { b'|' } else { b'(' };
+                let length = tag.clone().position(|&byte| byte == opener)?;
+                let stray = |&byte: &u8| match braces {
+                    true => !is_word(byte),
+                    false => b" )\\\t\n\"".contains(&byte),
+                };
+                if tag.take(length).any(stray) {
                     return None;
                 }
                 found.end += length + 1;
@@ -391,6 +398,7 @@ impl<'a, S: Sink> Scan<'a, S> {
                 byte.is_ascii_whitespace()
                     || matches!(byte, b';' | b'|' | b'&' | b'(' | b')' | b'`')
             }),
+            At::NotInWord => !self.before(start).is_some_and(is_word),
             At::NotInOperator => {
                 let last = self.source[end - 1];
                 let run = self.source[end..].iter().take_while(|&&byte| byte == last).count();
