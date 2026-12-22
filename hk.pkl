@@ -1,0 +1,21 @@
+amends "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Config.pkl"
+
+hooks {
+    ["pre-commit"] {
+        stash = "git"
+        steps {
+            ["fmt"] { glob = List("*.rs"); check = "mise run fmt" }
+            ["lint"] { glob = List("*.rs"); check = "mise run lint" }
+        }
+    }
+    ["commit-msg"] {
+        steps {
+            ["convco"] { check = "convco check --from-stdin --strip < {{commit_msg_file}}" }
+        }
+    }
+    ["pre-push"] {
+        steps {
+            ["test"] { check = "mise run test" }
+        }
+    }
+}

@@ -1,0 +1,38 @@
+[tools]
+hk = "2.18.0"
+pkl = "0.33.2"
+cargo-deny = "0.22.3"
+"github:convco/convco" = "0.7.2"
+
+[tasks.check]
+description = "Every gate CI runs on one host"
+depends = ["fmt", "lint", "test", "deny"]
+
+[tasks.fmt]
+run = "cargo fmt --all --check"
+
+[tasks.lint]
+run = [
+  "cargo clippy --workspace --all-targets --all-features --locked -- -D warnings",
+  "cargo clippy -p hangshu --no-default-features --locked -- -D warnings",
+]
+
+[tasks.test]
+run = "cargo test --workspace --all-features --locked"
+
+[tasks.deny]
+run = "cargo deny --locked --all-features check"
+
+[tasks.msrv]
+run = "cargo +1.92 check --workspace --all-features --locked"
+
+[tasks.commits]
+description = "Conventional Commits since a revision"
+usage = 'arg "[base]" default="origin/master"'
+run = 'convco check "${usage_base?}..HEAD"'
+
+[tasks.fix]
+run = [
+  "cargo fmt --all",
+  "cargo clippy --workspace --all-targets --all-features --fix --allow-dirty --allow-staged",
+]
