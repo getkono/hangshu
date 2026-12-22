@@ -24,3 +24,7 @@ pub use report::{FileReport, Issue, Skip};
 pub use role::Generated;
 #[cfg(feature = "walk")]
 pub use walk::{InvalidPattern, TreeReport, Walk};
+
+#[cfg(all(doctest, feature = "walk"))]
+#[doc = include_str!("../../../README.md")]
+struct Readme;
