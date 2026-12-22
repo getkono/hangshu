@@ -1,0 +1,23 @@
+name         = "hangshu"
+args         = ["{file}", "--no-ignore", "--format", "json"]
+version-flag = ""
+
+[variation.default]
+dialect = "default"
+major   = true
+args    = []
+
+[variation.default.read]
+claims   = "files[]"
+lines    = "total.lines"
+code     = "total.code"
+comments = "total.comments"
+blanks   = "total.blanks"
+
+[variation.default.read.regions]
+each     = "files[].embedded[]"
+language = "language"
+lines    = "lines"
+code     = "code"
+comments = "comments"
+blanks   = "blanks"

@@ -3,10 +3,11 @@ hk = "2.18.0"
 pkl = "0.33.2"
 cargo-deny = "0.22.3"
 "github:convco/convco" = "0.7.2"
+"cargo:https://github.com/loc-conformance/linejudge" = "rev:bdf12e6c5c5e8ce9fb79d7494d325d9771c01365"
 
 [tasks.check]
 description = "Every gate CI runs on one host"
-depends = ["fmt", "lint", "test", "deny"]
+depends = ["fmt", "lint", "test", "deny", "judge"]
 
 [tasks.fmt]
 run = "cargo fmt --all --check"
@@ -19,6 +20,10 @@ run = [
 
 [tasks.test]
 run = "cargo test --workspace --all-features --locked"
+
+[tasks.judge]
+description = "Hold the counter to every LineJudge case"
+run = ["cargo build --release --locked", "linejudge check --counter hangshu"]
 
 [tasks.deny]
 run = "cargo deny --locked --all-features check"

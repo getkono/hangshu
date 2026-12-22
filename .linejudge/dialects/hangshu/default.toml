@@ -1,0 +1,37 @@
+counter = "hangshu"
+dialect = "default"
+buckets = ["code", "comments", "blanks"]
+
+[counts-as-its-own-language]
+rust-doc-comment = false
+vue-template = false
+
+[[rule]]
+name   = "whitespace-is-blank-wherever-it-sits"
+when   = ["blank"]
+bucket = "blanks"
+
+[[rule]]
+name   = "anything-outside-spans-is-code"
+when   = ["!blank", "has-residue"]
+bucket = "code"
+
+[[rule]]
+name   = "a-string-is-code"
+when   = ["!blank", "in-string", "!in-doc-string"]
+bucket = "code"
+
+[[rule]]
+name   = "a-doc-string-that-is-a-value-is-code"
+when   = ["!blank", "in-doc-string", "continues-code"]
+bucket = "code"
+
+[[rule]]
+name   = "a-doc-string-is-documentation"
+when   = ["!blank", "in-doc-string", "!continues-code", "!has-residue"]
+bucket = "comments"
+
+[[rule]]
+name   = "a-comment-alone-is-comments"
+when   = ["!blank", "in-comment", "!has-residue", "!in-string"]
+bucket = "comments"
