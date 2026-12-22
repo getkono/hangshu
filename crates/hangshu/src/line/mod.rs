@@ -22,3 +22,6 @@ pub struct Line {
     /// Whether the line is test, benchmark or example code.
     pub roles: Roles,
 }
+
+#[cfg(test)]
+mod tests;
