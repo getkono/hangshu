@@ -17,7 +17,7 @@ pub struct FileReport {
     /// Everything that could not be read with certainty.
     pub issues: Vec<Issue>,
     /// Files, or directories of files, that this one declares to be test code, as Rust's
-    /// `#[cfg(test)] mod tests;` does.
+    /// `#[cfg(test)] mod tests;` does. Counting several files together applies this already.
     pub test_modules: Vec<PathBuf>,
     pub(crate) tally: Tally,
     pub(crate) rule: Rule,

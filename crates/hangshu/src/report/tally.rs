@@ -21,6 +21,13 @@ impl Tally {
         }
     }
 
+    #[cfg(feature = "walk")]
+    pub(crate) fn add_role(&mut self, role: Roles) {
+        for entry in std::mem::take(&mut self.0) {
+            self.add(entry.language, entry.roles | role, entry.facts, entry.lines);
+        }
+    }
+
     pub(crate) fn languages(&self) -> Vec<Language> {
         let mut languages: Vec<_> = self.0.iter().map(|entry| entry.language).collect();
         languages.sort_unstable();

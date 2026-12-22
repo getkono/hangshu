@@ -51,6 +51,23 @@ impl Registry {
         // `Dockerfile.dev`, `Kconfig.debug`.
         visible.split('.').next().and_then(named).map(Into::into)
     }
+
+    /// Whether [`Registry::detect`] could find a language without reading the file.
+    #[cfg(feature = "walk")]
+    pub(crate) fn may_detect(&self, path: &Path) -> bool {
+        let Some(name) = path.file_name().and_then(|name| name.to_str()) else { return false };
+        let name = name.to_ascii_lowercase();
+        if self.filenames.contains_key(name.split('.').next().unwrap_or_default()) {
+            return true;
+        }
+        let known = |(at, _)| {
+            let extension: &str = &name[at + 1..];
+            self.extensions.contains_key(extension.strip_suffix(".in").unwrap_or(extension))
+        };
+        !name.trim_start_matches('.').contains('.')
+            || self.filenames.contains_key(name.as_str())
+            || name.match_indices('.').any(known)
+    }
 }
 
 #[cfg(test)]

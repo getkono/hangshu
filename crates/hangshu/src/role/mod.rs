@@ -9,6 +9,8 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
+#[cfg(feature = "walk")]
+pub(crate) use generated::Attributes;
 pub use generated::Generated;
 
 use crate::{Facts, Issue, Language, Roles, scan::Sink};
