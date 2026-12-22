@@ -851,3 +851,126 @@ fn doc_comments_may_count_as_markdown() {
     assert_eq!(languages(false), ["Rust"; 5]);
     assert_eq!(languages(true), ["Markdown", "Rust", "Rust", "Markdown", "Rust"]);
 }
+
+/// Every line's language and kind, and the issues of the file.
+fn told(language: &str, source: &str) -> (Vec<(&'static str, Kind)>, Vec<Issue>) {
+    let mut lines = Vec::new();
+    let of = Language::named(language).unwrap();
+    let issues = Counter::new().scan(of, source.as_bytes(), |line| {
+        lines.push((line.language.name(), line.kind));
+    });
+    (lines, issues)
+}
+
+#[test]
+fn tags_over_several_lines_and_with_quotes() {
+    let html = ("HTML", Kind::Code);
+    let script = ("JavaScript", Kind::Comment);
+    let one = |source: &str, expected: &[(&str, Kind)]| {
+        assert_eq!(told("HTML", source), (expected.to_vec(), vec![]), "{source}");
+    };
+    one(
+        "<script\n  a=\"x > y\"\n  b='>'\n>\n// a\n</script>\n",
+        &[html, html, html, html, script, html],
+    );
+    one("<script a=\"\n>\">\n// a\n</script>\n", &[html, html, script, html]);
+    one("<script/>\n// a\n", &[html, html]);
+    one("<scripts>\n// a\n</scripts>\n", &[html, html, html]);
+    one(
+        "<script>\n// a\n</scripts>\n// b\n</script>\n",
+        &[html, script, ("JavaScript", Kind::Code), script, html],
+    );
+    one("a < b\n<!-- c -->\n", &[html, ("HTML", Kind::Comment)]);
+    one("<p\n", &[html]);
+    one("<p", &[html]);
+    one(
+        "<script type=\"text/unheard-of\">\na\n\n// b\n</script>\n<!-- c -->\n",
+        &[html, html, ("HTML", Kind::Blank), html, html, ("HTML", Kind::Comment)],
+    );
+}
+
+#[test]
+fn front_matter_and_fences() {
+    let text = ("Markdown", Kind::Comment);
+    let one = |source: &str, expected: &[(&str, Kind)], issues: &[Issue]| {
+        assert_eq!(told("Markdown", source), (expected.to_vec(), issues.to_vec()), "{source}");
+    };
+    let (toml, yaml) = (("TOML", Kind::Code), ("YAML", Kind::Code));
+    one("+++\na = 1\n+++\nb\n", &[text, toml, text, text], &[]);
+    one("---\na: 1\n# b\n---", &[text, yaml, ("YAML", Kind::Comment), text], &[]);
+    one("---\na: 1\n+++\n", &[text; 3], &[]);
+    one("---\n---\n", &[text; 2], &[]);
+    let rust = ("Rust", Kind::Code);
+    one("```rust\na\n```\nb\n", &[text, rust, text, text], &[]);
+    one("~~~~rust\na\n~~~\n~~~~", &[text, rust, rust, text], &[]);
+    one("``rust\na\n``\n", &[text; 3], &[]);
+    one("```a``` b\nc\n", &[text; 2], &[]);
+    one("~~~rust `\na\n~~~\n", &[text, rust, text], &[]);
+    one("a\n```rust\nb\n", &[text, text, rust], &[Issue::UnterminatedEmbed { line: 2 }]);
+}
+
+#[test]
+fn notebook_cells_keep_their_lines_and_issues() {
+    let source = r##"{
+ "cells": [
+  {
+   "cell_type": "code",
+   "outputs": [
+    "# a"
+   ],
+   "source": [
+    "# a\n",
+    "\n",
+    "\tb = \"c\n",
+    "d"
+   ]
+  },
+  {
+   "cell_type": "raw",
+   "source": [
+    "# a"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "source": [
+    "e = \"f"
+   ]
+  }
+ ]
+}
+"##;
+    let (lines, issues) = told("Jupyter Notebooks", source);
+    let json = |line: &(&str, Kind)| *line == ("Jupyter Notebooks", Kind::Code);
+    assert!(lines[..8].iter().chain(&lines[12..23]).chain(&lines[24..]).all(json), "{lines:?}");
+    let python = [Kind::Comment, Kind::Blank, Kind::Code, Kind::Code];
+    assert_eq!(lines[8..12], python.map(|kind| ("Python", kind)));
+    assert_eq!(lines[23], ("Python", Kind::Code));
+    assert_eq!(lines.len(), 28);
+    assert_eq!(issues, [11, 24].map(|line| Issue::UnterminatedString { line }));
+}
+
+#[test]
+fn issues_in_embedded_blocks_name_the_line_of_the_file() {
+    let unterminated = |line| Issue::UnterminatedString { line };
+    let html = "<p>\n<script>\na\nb = 'c\n</script>\n<script>\nd = 'e\n</script>\n";
+    assert_eq!(told("HTML", html).1, [unterminated(4), unterminated(7)]);
+    let markdown = "a\n```js\nb\nc = 'd\n```\n```js\ne = 'f\n```\n";
+    assert_eq!(told("Markdown", markdown).1, [unterminated(4), unterminated(7)]);
+}
+
+#[test]
+fn nesting_stops_somewhere() {
+    let nested = |depth: usize| {
+        let fence = |level: usize| "~".repeat(3 + depth - level);
+        let open = (0..depth).map(|level| format!("{}md\n", fence(level))).collect::<String>();
+        let close = (0..depth).rev().map(|level| format!("{}\n", fence(level))).collect::<String>();
+        let (lines, _) = told("Markdown", &format!("{open}```rust\na\n```\n{close}"));
+        assert_eq!(lines.len(), depth * 2 + 3);
+        lines[depth + 1].0
+    };
+    assert_eq!(
+        [nested(0), nested(7), nested(8), nested(60)],
+        ["Rust", "Rust", "Markdown", "Markdown"]
+    );
+}
