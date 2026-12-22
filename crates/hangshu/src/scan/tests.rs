@@ -451,3 +451,322 @@ fn strings_with_code_inside() {
         .trim_end(),
     );
 }
+
+/// Each snippet hides a quote or a comment opener. All its lines are code, and `comment` after it
+/// is still a comment, unless reading it went wrong.
+#[track_caller]
+fn contained(language: &str, comment: &str, snippets: &[&str]) {
+    let of = Language::named(language).unwrap();
+    for snippet in snippets {
+        let mut kinds = Vec::new();
+        let source = format!("{snippet}\n{comment}\n");
+        let issues = Counter::new().scan(of, source.as_bytes(), |line| kinds.push(line.kind));
+        assert_eq!(kinds.pop(), Some(Kind::Comment), "{language}: {snippet}");
+        assert!(kinds.iter().all(|kind| *kind == Kind::Code), "{language}: {snippet}: {kinds:?}");
+        assert_eq!(issues, [], "{language}: {snippet}");
+    }
+}
+
+#[test]
+fn heredocs_end_where_their_language_ends_them() {
+    contained(
+        "Bash",
+        "# note",
+        &[
+            "cat <<A\n# '\nA",
+            "cat << A\n# '\nA",
+            "cat <<A\n A\n# '\nA",
+            "cat <<A\nAB\n# '\nA",
+            "cat <<-A\n# '\n\tA",
+            "cat <<'A'\n# '\nA",
+            "cat <<\"A\" '#'\n# '\nA",
+            "cat <<\\A\n# '\nA",
+            "cat <<A <<B\n# '\nA\n# '\nB",
+            "cat <<A \"\nA\n\"",
+            "cat <<<A",
+            "x=$((1 << 2))",
+            "x=$((1 <<y))",
+        ],
+    );
+    contained(
+        "Ruby",
+        "# note",
+        &[
+            "a = <<A\n# '\nA",
+            "a = <<_a\n# '\n_a",
+            "a = <<~a\n# '\n  a",
+            "a = <<-a\n# '\n  a",
+            "a = <<'a'\n# '\na",
+            "a = <<A\n# '\n  A\nA",
+            "a <<b\nb",
+            "a << A\nA",
+            "a <<~1",
+        ],
+    );
+    let body = "<?php\n$a = <<<'A'\n# '\nAB\n  A . '#';\n# note\n";
+    let mut kinds = Vec::new();
+    let php = Language::named("PHP").unwrap();
+    Counter::new().scan(php, body.as_bytes(), |line| kinds.push(line.kind == Kind::Comment));
+    assert_eq!(kinds, [false, false, false, false, false, true]);
+}
+
+#[test]
+fn a_heredoc_that_never_ends_is_an_operator() {
+    check(
+        "Bash",
+        &[],
+        "
+        c|cat <<A
+        #|# note
+    "
+        .trim_end(),
+    );
+    check(
+        "Ruby",
+        &[],
+        "
+        c|a <<b
+        #|# note
+        c|b
+    "
+        .trim_end(),
+    );
+}
+
+#[test]
+fn characters_primes_and_lifetimes() {
+    contained(
+        "Rust",
+        "// note",
+        &[
+            r#"a('"')"#,
+            r#"a('\"')"#,
+            r#"a('\'', '"')"#,
+            r#"a('\\', '"')"#,
+            r#"a::<'b>('"')"#,
+            r#"a('é', '"')"#,
+            r#"a('"', '\u{10ffff}', '"')"#,
+            r#"a('😀', '"')"#,
+            r#"let a: &'static str = "'";"#,
+        ],
+    );
+    contained(
+        "Haskell",
+        "-- note",
+        &[
+            r#"f' '"'"#,
+            r#"f'' = '"'"#,
+            r#"(f)' "a" '"'"#,
+            r#"a --> "b""#,
+            r#"a |-- "b""#,
+            r#"a = '\"'"#,
+        ],
+    );
+    contained("C++", "// note", &[r#"a = 1'000 + '"';"#, r#"b = '\0' + '"';"#]);
+}
+
+#[test]
+fn operators_with_delimiters() {
+    contained(
+        "Perl",
+        "# note",
+        &[
+            r#"s/a/"/;"#,
+            r#"s/"/b/ && y/'/"/;"#,
+            r#"s {"} {'};"#,
+            "s{a}\n{\"};",
+            r#"q<a<">b>;"#,
+            r#"qq{\}"};"#,
+            r#"tr[a"][b'];"#,
+            r#"m'a"';"#,
+            r#"$x{q} = "a";"#,
+            r#"%s = ("/");"#,
+            r#"$a->s("/", "/");"#,
+            r#"(s => "/", y => "/");"#,
+            r#"as("/");"#,
+            r#"$q("/");"#,
+            r#"split /"/, $a;"#,
+            r#"$a // "b";"#,
+            "print <<___;\n# '\n___",
+        ],
+    );
+    contained(
+        "Ruby",
+        "# note",
+        &[r#"a = %w["]"#, r#"a = %q(a(")b)"#, r#"a =~ /"/"#, r#"a / b / "c""#],
+    );
+    contained("Elixir", "# note", &[r#"~r/"/"#, "~s\"\"\"\n# \"\n\"\"\"", r#"a = ?""#]);
+}
+
+#[test]
+fn an_operator_without_its_parts_is_a_name() {
+    check(
+        "Perl",
+        &[],
+        "
+        c|q(a
+        #|# note
+    "
+        .trim_end(),
+    );
+    check(
+        "Perl",
+        &[],
+        "
+        c|s {a} b
+        #|# note
+    "
+        .trim_end(),
+    );
+}
+
+#[test]
+fn slashes_divide_or_open_a_regex() {
+    contained(
+        "JavaScript",
+        "// note",
+        &[
+            r#"/"/.test(a)"#,
+            r#"return /"/"#,
+            r#"a = /[/"]/"#,
+            r#"a = /[\]/"]/"#,
+            r#"a = /\/"/"#,
+            r#"a => /"/"#,
+            r#"(a) / 2 / "/""#,
+            r#"a[0] / 2 / "/""#,
+            r#"nothing / 2 / "/""#,
+            r#"a = 1 / "/""#,
+        ],
+    );
+}
+
+#[test]
+fn strings_with_rules_of_their_own() {
+    contained(
+        "C#",
+        "// note",
+        &[
+            r#"a = @"\";"#,
+            "a = @\"\"\"\n//\";",
+            r#"a = $"{b["//"]}//{{";"#,
+            r#"a = $@"\{b}""//";"#,
+            "a = \"\"\"\"\n\"\"\"//\n\"\"\"\";",
+        ],
+    );
+    contained("Kotlin", "// note", &[r#"a = """//"""""#, "a = \"\"\"\n//\\\"\"\""]);
+    contained(
+        "C++",
+        "// note",
+        &["a = R\"x(\n)\"//\n)x\";", "a = u8R\"(//)\";", "a = \"b \\\n//\";"],
+    );
+    contained(
+        "Rust",
+        "// note",
+        &["a = r#\"\n\"//\"#;", "a = r\"\\\";", "a = br##\"\"#//\"##;", "r#fn();"],
+    );
+    contained("Lua", "-- note", &["a = [[\n--]=]\n]]", "a = [==[\n--]]\n]==]", "a = b[c[1]]"]);
+    contained("JavaScript", "// note", &["a = `${`//${b({})}`}//`", "a = `\\`//`", "a = '\\'//'"]);
+    contained("PowerShell", "# note", &["$a = @\"\n# \"@\n\"@", "$a = \"`\"#\"", "$a = 'b''#'"]);
+    contained("Bash", "# note", &["a=b#c", "echo $#", "a=${b#'c'}", "echo \\'", "a='\\'"]);
+}
+
+#[test]
+fn comments_with_rules_of_their_own() {
+    check(
+        "C",
+        &[],
+        r"
+        #|// a \
+        #|   b \
+        .|
+        c|int x;
+        #|/* /* */
+        c|int y;
+    "
+        .trim_end(),
+    );
+    check(
+        "Perl",
+        &[],
+        "
+        c|$a = 1;
+        d|=pod
+        d|not =cut
+        d|=cut here
+        c|$b = 2;
+    "
+        .trim_end(),
+    );
+    check(
+        "MATLAB",
+        &[],
+        "
+        #|%{ note
+        c|a = b';
+        #|%{
+        #|a %}
+        #|%{
+        #|%}
+        #|b
+        #|%}
+        c|c = 1;
+    "
+        .trim_end(),
+    );
+    check(
+        "Lua",
+        &[],
+        "
+        #|--[==[ a
+        #|]] b
+        #|]==]
+        #|--[ c
+        c|d = 1
+    "
+        .trim_end(),
+    );
+    check(
+        "Vim Script",
+        &[],
+        r#"
+        #|" note
+        c|let a = "b"
+        c|let b = 1 " note
+    "#
+        .trim_end(),
+    );
+}
+
+#[test]
+fn embedded_blocks_share_their_first_and_last_lines() {
+    check(
+        "ERB",
+        &["Ruby"],
+        r#"
+        c|<% a %> <!-- <% b %>
+        #|<% c %>
+        #|-->
+        c|<% if a
+        #0|  # '
+        c0|  b
+        c|  c %>
+        c|<%
+        c|%>
+    "#
+        .trim_end(),
+    );
+    let kinds = |language: &str, source: &str| {
+        let mut kinds = Vec::new();
+        let language = Language::named(language).unwrap();
+        Counter::new().scan(language, source.as_bytes(), |line| {
+            kinds.push((line.kind, line.language.name()))
+        });
+        kinds
+    };
+    let code = |language| (Kind::Code, language);
+    assert_eq!(kinds("PHP", "<?php ?>\n<b>\n<i>"), [code("PHP"), code("HTML"), code("HTML")]);
+    assert_eq!(kinds("PHP", "<?xml ?>\n<?= 1 ?>"), [code("HTML"), code("PHP")]);
+    assert_eq!(kinds("PHP", "a <?php"), [code("PHP")]);
+    assert_eq!(kinds("HTML", "<script>a"), [code("HTML")]);
+    assert_eq!(kinds("HTML", "<script>\na</script>"), [code("HTML"), code("HTML")]);
+}
