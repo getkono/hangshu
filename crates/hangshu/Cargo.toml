@@ -10,3 +10,19 @@ repository.workspace = true
 authors.workspace = true
 keywords.workspace = true
 categories.workspace = true
+
+[features]
+serde = ["dep:serde"]
+
+[dependencies]
+memchr = "2.7"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
