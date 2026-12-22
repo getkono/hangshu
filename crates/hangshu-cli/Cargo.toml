@@ -1,0 +1,16 @@
+[package]
+name = "hangshu-cli"
+description = "Count lines of code from the command line: the hangshu binary."
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories = ["command-line-utilities", "development-tools"]
+
+[[bin]]
+name = "hangshu"
+path = "src/main.rs"

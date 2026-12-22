@@ -1,0 +1,4 @@
+- hangshu replaces tokei: a newer, more complete API, actively developed, open to contributions. The library is the product; the CLI proves it.
+- Atomic, semantic commits, straight to `master`.
+- Run every task through `mise run`.
+- Every line here is counted: no docs or comments unless they matter.

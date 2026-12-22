@@ -1,0 +1,12 @@
+[package]
+name = "hangshu"
+description = "Count lines of code, comments and blanks, line by line, in any language."
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
