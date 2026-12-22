@@ -770,3 +770,84 @@ fn embedded_blocks_share_their_first_and_last_lines() {
     assert_eq!(kinds("HTML", "<script>a"), [code("HTML")]);
     assert_eq!(kinds("HTML", "<script>\na</script>"), [code("HTML"), code("HTML")]);
 }
+
+#[track_caller]
+fn with_fact(language: &str, fact: Facts, lines: &[(&str, bool)]) {
+    let source = lines.iter().map(|(line, _)| format!("{line}\n")).collect::<String>();
+    let mut found = Vec::new();
+    let of = Language::named(language).unwrap();
+    Counter::new().scan(of, source.as_bytes(), |line| found.push(line.facts.has(fact)));
+    let found = lines.iter().map(|line| line.0).zip(found).collect::<Vec<_>>();
+    assert_eq!(found, lines, "{language}");
+}
+
+#[test]
+fn markers_alone_are_bare() {
+    with_fact(
+        "Rust",
+        Facts::BARE,
+        &[
+            ("//", true),
+            ("  ///", true),
+            ("//!", true),
+            ("// é", false),
+            ("// .", false),
+            ("//-", false),
+            ("a(); //", false),
+            ("/**", false),
+            (" *", true),
+            (" * a", false),
+            (" * a.", false),
+            (" - ", false),
+            ("", false),
+            (" */", false),
+            ("*a;", false),
+            ("*", false),
+        ],
+    );
+    with_fact("Python", Facts::BARE, &[("#", true), ("##", true), ("# a", false), ("*", false)]);
+}
+
+#[test]
+fn whitespace_outside_ascii_is_blank() {
+    with_fact(
+        "Rust",
+        Facts::BLANK,
+        &[
+            ("\u{3000}", true),
+            (" \u{200b}\u{a0} ", true),
+            ("\u{3000}é", false),
+            ("é", false),
+            ("a\u{3000}", false),
+            ("/*", false),
+            ("\u{3000}", true),
+            ("é", false),
+            ("*/", false),
+        ],
+    );
+    check(
+        "Rust",
+        &[],
+        "
+        c|let a = \"
+        .|\u{3000}
+        c|\";
+    "
+        .trim_end(),
+    );
+}
+
+#[test]
+fn doc_comments_may_count_as_markdown() {
+    let source = "/// a\n// b\n/** é */ fn c() {}\n/// é\nfn d() {}\n";
+    let languages = |markup| {
+        let mut found = Vec::new();
+        let counter = Counter::new().doc_markup(markup);
+        counter.scan(Language::named("Rust").unwrap(), source.as_bytes(), |line| {
+            found.push(line.language.name());
+        });
+        found
+    };
+    assert_eq!(languages(false), ["Rust"; 5]);
+    assert_eq!(languages(true), ["Markdown", "Rust", "Rust", "Markdown", "Rust"]);
+}
