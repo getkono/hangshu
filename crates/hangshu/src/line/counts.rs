@@ -3,6 +3,7 @@ use super::{Facts, Kind, Rule};
 /// Line totals. `code + comments + blanks` is always the number of physical lines.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
+#[non_exhaustive]
 pub struct Counts {
     /// Lines of code.
     pub code: u64,

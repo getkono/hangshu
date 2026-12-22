@@ -73,9 +73,21 @@ impl Walk {
     ///
     /// # Errors
     ///
-    /// When an [`Walk::exclude`] pattern is malformed. A file or directory that cannot be read is
+    /// When a [`Walk::exclude`] pattern is malformed. A file or directory that cannot be read is
     /// not an error, but listed in [`TreeReport::skipped`].
-    pub fn count(&self, counter: &Counter) -> Result<TreeReport, ignore::Error> {
+    pub fn count(&self, counter: &Counter) -> Result<TreeReport, InvalidPattern> {
         super::parallel::walk(self, counter)
     }
 }
+
+/// A [`Walk::exclude`] pattern that is malformed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InvalidPattern(pub(super) String);
+
+impl std::fmt::Display for InvalidPattern {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "invalid pattern: {}", self.0)
+    }
+}
+
+impl std::error::Error for InvalidPattern {}

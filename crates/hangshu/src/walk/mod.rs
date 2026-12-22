@@ -3,5 +3,5 @@
 mod options;
 mod parallel;
 
-pub use options::Walk;
+pub use options::{InvalidPattern, Walk};
 pub use parallel::TreeReport;

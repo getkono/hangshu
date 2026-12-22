@@ -3,6 +3,7 @@ use super::Token;
 /// How well a language's definition is tested.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize), serde(rename_all = "lowercase"))]
+#[non_exhaustive]
 pub enum Confidence {
     /// Checked only by sources generated from its own definition.
     Basic,

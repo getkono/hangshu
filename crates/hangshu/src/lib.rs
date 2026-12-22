@@ -23,4 +23,4 @@ pub use line::{Counts, Facts, Kind, Line, Roles, Rule};
 pub use report::{FileReport, Issue, Skip};
 pub use role::Generated;
 #[cfg(feature = "walk")]
-pub use walk::{TreeReport, Walk};
+pub use walk::{InvalidPattern, TreeReport, Walk};

@@ -10,11 +10,12 @@ use std::{
 
 use ignore::{WalkBuilder, WalkState, overrides::OverrideBuilder};
 
-use super::Walk;
+use super::{InvalidPattern, Walk};
 use crate::{Counter, Counts, FileReport, Roles, Skip, role::Attributes};
 
 /// Many files, counted together.
 #[derive(Debug, Default)]
+#[non_exhaustive]
 pub struct TreeReport {
     /// Every counted file, by path.
     pub files: Vec<FileReport>,
@@ -105,7 +106,11 @@ impl Drop for Worker<'_> {
 
 fn read(path: &Path, buffer: &mut Vec<u8>) -> io::Result<()> {
     buffer.clear();
-    File::open(path)?.read_to_end(buffer).map(drop)
+    let mut file = File::open(path)?;
+    let size = file.metadata().map_or(0, |metadata| metadata.len());
+    // Grown in few, large steps, as every step may ask the system for new pages.
+    buffer.reserve(usize::try_from(size).unwrap_or(0).saturating_add(1).next_power_of_two());
+    file.read_to_end(buffer).map(drop)
 }
 
 fn finish(total: Mutex<(TreeReport, Attributes)>) -> TreeReport {
@@ -115,7 +120,7 @@ fn finish(total: Mutex<(TreeReport, Attributes)>) -> TreeReport {
     report.finish(attributes)
 }
 
-pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, ignore::Error> {
+pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, InvalidPattern> {
     let mut builder = WalkBuilder::new(&walk.roots[0]);
     for root in &walk.roots[1..] {
         builder.add(root);
@@ -130,9 +135,11 @@ pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, ignore:
         .threads(std::thread::available_parallelism().map_or(1, usize::from));
     let mut overrides = OverrideBuilder::new(".");
     for pattern in &walk.exclude {
-        overrides.add(&format!("!{pattern}"))?;
+        let added = overrides.add(&format!("!{pattern}"));
+        added.map_err(|_| InvalidPattern(pattern.clone()))?;
     }
-    builder.overrides(overrides.build()?);
+    let overrides = overrides.build();
+    builder.overrides(overrides.map_err(|_| InvalidPattern(walk.exclude.join(" ")))?);
     let total = Mutex::default();
     builder.build_parallel().run(|| {
         let mut worker = Worker::new(counter, &total);

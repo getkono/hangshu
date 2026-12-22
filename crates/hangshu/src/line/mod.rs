@@ -10,6 +10,7 @@ pub use rule::{Kind, Rule};
 
 /// One physical line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Line {
     /// 1-based line number.
     pub number: u32,

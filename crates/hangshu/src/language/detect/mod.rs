@@ -9,6 +9,7 @@ use super::{Language, Registry};
 
 /// The language found for a file.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Detection {
     /// The language to count it as.
     pub language: Language,
