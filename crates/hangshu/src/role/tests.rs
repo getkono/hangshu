@@ -59,6 +59,13 @@ fn rust_items_with_their_attributes_and_comments() {
 }
 
 #[test]
+fn a_brace_in_a_character_closes_nothing() {
+    for brace in ["'}'", "b'}'", "'{'"] {
+        tests(&format!("#[test]\nfn a() {{\n    x({brace});\n}}\nfn b() {{}}\n"), 1..=4);
+    }
+}
+
+#[test]
 fn an_attribute_on_a_field_or_statement_marks_nothing() {
     tests(
         "struct S {\n    #[cfg(test)]\n    probe: u8,\n}\nfn a() {}\nfn f() {\n    #[cfg(test)]\n    let x = 1;\n}\nfn b() {}\n",
