@@ -81,7 +81,7 @@ impl<'a> Worker<'a> {
         let counted = if self.counter.languages().may_detect(path) {
             read(source, &mut self.buffer)
                 .map_err(Skip::Unreadable)
-                .and_then(|()| self.counter.count_below(path, below, &self.buffer))
+                .and_then(|size| self.counter.count_below(path, below, &self.buffer[..size]))
         } else {
             Err(Skip::Unrecognized)
         };
@@ -104,13 +104,26 @@ impl Drop for Worker<'_> {
     }
 }
 
-fn read(path: &Path, buffer: &mut Vec<u8>) -> io::Result<()> {
-    buffer.clear();
+/// Reads the file at `path` over the start of `buffer`, which only ever grows, and returns its size.
+///
+/// `Read::read_to_end` makes twice the system calls, which on a warm cache are most of the work.
+fn read(path: &Path, buffer: &mut Vec<u8>) -> io::Result<usize> {
     let mut file = File::open(path)?;
-    let size = file.metadata().map_or(0, |metadata| metadata.len());
-    // Grown in few, large steps, as every step may ask the system for new pages.
-    buffer.reserve(usize::try_from(size).unwrap_or(0).saturating_add(1).next_power_of_two());
-    file.read_to_end(buffer).map(drop)
+    let size = usize::try_from(file.metadata()?.len()).unwrap_or(0);
+    let mut filled = 0;
+    loop {
+        if filled == buffer.len() {
+            buffer.resize((filled.max(size) + 1).next_power_of_two(), 0);
+        }
+        match file.read(&mut buffer[filled..]) {
+            // Some files, as those in `/proc`, claim to be empty.
+            Ok(0) => return Ok(filled),
+            Ok(read) if filled + read == size => return Ok(size),
+            Ok(read) => filled += read,
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+            Err(error) => return Err(error),
+        }
+    }
 }
 
 fn finish(total: Mutex<(TreeReport, Attributes)>) -> TreeReport {
