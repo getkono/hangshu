@@ -8,6 +8,10 @@ use std::{io, process::ExitCode};
 
 use clap::Parser;
 
+#[cfg(target_env = "musl")]
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 fn main() -> ExitCode {
     match run::run(&args::Args::parse()) {
         Ok(clean) => ExitCode::from(u8::from(!clean)),
