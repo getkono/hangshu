@@ -107,7 +107,7 @@ definition.
 
 | CPU seconds | hangshu | tokei 15.0 | scc 4.1 | mezura 3.5 |
 | --- | ---: | ---: | ---: | ---: |
-| Linux 6.17, 40.6 million lines | 2.5 | 8.2 | 6.6 | **1.8** |
+| Linux 6.17, 40.8 million lines | 2.5 | 8.2 | 6.6 | **1.8** |
 | CPython 3.14, 2.7 million lines | 0.16 | 0.76 | 0.47 | **0.14** |
 
 Measured on x86-64 with a warm cache. Next to tokei, hangshu adds the per-line results, issues, test
