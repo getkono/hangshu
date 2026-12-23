@@ -165,7 +165,8 @@ pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, Invalid
                     let below = root.and_then(|root| path.strip_prefix(root).ok());
                     worker.count(path, path, below.unwrap_or(path));
                 }
-                Ok(_) => {}
+                Ok(entry) if entry.file_type().is_some_and(|kind| kind.is_dir()) => {}
+                Ok(entry) => worker.report.skipped.push((entry.into_path(), Skip::Irregular)),
                 Err(error) => {
                     let (path, error) = unreadable(error);
                     worker.report.skipped.push((path, Skip::Unreadable(error)));
@@ -192,7 +193,7 @@ impl Counter {
     /// Counts `files`, each a path from `root`, on every core.
     ///
     /// They are reported by the paths given, and only the directories in those say what a file is
-    /// for. `root` may be empty.
+    /// for. `root` may be empty. Only regular files are read, so none can block or count twice.
     pub fn count_files<P: AsRef<Path> + Sync>(
         &self,
         root: impl AsRef<Path>,
@@ -207,7 +208,13 @@ impl Counter {
                     let mut worker = Worker::new(self, &total);
                     while let Some(file) = files.get(next.fetch_add(1, Ordering::Relaxed)) {
                         let file = file.as_ref();
-                        worker.count(&root.join(file), file, file);
+                        let source = root.join(file);
+                        match std::fs::symlink_metadata(&source) {
+                            Ok(found) if !found.is_file() => {
+                                worker.report.skipped.push((file.to_owned(), Skip::Irregular));
+                            }
+                            _ => worker.count(&source, file, file),
+                        }
                     }
                 });
             }

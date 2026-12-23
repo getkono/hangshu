@@ -71,6 +71,9 @@ pub enum Skip {
     Binary,
     /// No known language claims it.
     Unrecognized,
+    /// It is no regular file, but a symbolic link, a pipe or a device. What a link leads to is counted
+    /// where it lies.
+    Irregular,
     /// It could not be read.
     Unreadable(std::io::Error),
 }
@@ -80,6 +83,7 @@ impl std::fmt::Display for Skip {
         match self {
             Self::Binary => f.write_str("binary"),
             Self::Unrecognized => f.write_str("unrecognized language"),
+            Self::Irregular => f.write_str("not a regular file"),
             Self::Unreadable(error) => write!(f, "unreadable: {error}"),
         }
     }
@@ -89,7 +93,7 @@ impl std::error::Error for Skip {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Unreadable(error) => Some(error),
-            Self::Binary | Self::Unrecognized => None,
+            Self::Binary | Self::Unrecognized | Self::Irregular => None,
         }
     }
 }

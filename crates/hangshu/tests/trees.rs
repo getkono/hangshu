@@ -102,3 +102,34 @@ fn ignore_rules_are_obeyed_until_told_otherwise() {
     assert_eq!(count(Walk::new(&root).exclude("b.*")), 0);
     assert!(Walk::new(&root).exclude("{").count(&Counter::new()).is_err());
 }
+
+#[cfg(unix)]
+#[test]
+fn only_regular_files_are_read() {
+    let root = tree("irregular", &[("a.rs", b"x\n")]);
+    std::os::unix::fs::symlink("a.rs", root.join("b.rs")).unwrap();
+    std::os::unix::fs::symlink("gone.rs", root.join("c.rs")).unwrap();
+    let _socket = std::os::unix::net::UnixListener::bind(root.join("d.rs"));
+    let counter = Counter::new();
+    let listed = counter.count_files(&root, &["a.rs", "b.rs", "c.rs", "."]);
+    let walked = Walk::new(&root).count(&counter).unwrap();
+    for report in [listed, walked] {
+        assert_eq!(report.files.len(), 1);
+        assert_eq!(report.skipped.len(), 3, "{:?}", report.skipped);
+        assert!(report.skipped.iter().all(|(_, skip)| matches!(skip, Skip::Irregular)));
+    }
+    let linked = Walk::new(root.join("b.rs")).count(&counter).unwrap();
+    assert_eq!(linked.files.len(), 1, "a link asked for by name is followed");
+}
+
+#[test]
+fn generated_files_have_the_role() {
+    let root = tree("generated", FILES);
+    let report = Walk::new(&root).hidden(true).count(&Counter::new()).unwrap();
+    for file in &report.files {
+        let role = file.role(Roles::GENERATED).lines();
+        assert_eq!(role > 0, file.generated.is_some(), "{:?}", file.path);
+    }
+    let all: hangshu::Tally = report.files.iter().map(|file| file.tally()).sum();
+    assert_eq!(all.counts(hangshu::Rule::DEFAULT), report.counts());
+}
