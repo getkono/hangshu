@@ -88,7 +88,7 @@
 | Device Tree |  | 214 | 0 | `.dts` `.dtsi` `.dtso` |  |  |
 | Dhall |  | 306 | 0 | `.dhall` |  |  |
 | Djot |  |  |  | `.dj` `.djot` |  |  |
-| Dockerfile | ✓ | 90 | 0 | `.dockerfile` `.containerfile` `.dockerignore` | `dockerfile` `containerfile` |  |
+| Dockerfile | ✓ | 90 | 0 | `.dockerfile` `.containerfile` | `dockerfile` `containerfile` |  |
 | Dream Maker |  | 87 | 0 | `.dm` `.dme` |  |  |
 | Dust.js |  | totals |  | `.dust` |  |  |
 | Ebuild |  | totals |  | `.ebuild` `.eclass` |  |  |
@@ -156,7 +156,7 @@
 | Hy |  | 197 | 0 | `.hy` |  |  |
 | IDL |  | 1271 | 0 | `.dlm` |  |  |
 | Idris |  | 143 | 0 | `.idr` `.lidr` |  |  |
-| Ignore List |  | 822 | 0 | `.gitignore` `.ignore` `.npmignore` `.helmignore` `.prettierignore` `.eslintignore` | `.agignore` `.aiexclude` `.aiignore` `.atomignore` `.babelignore` `.bzrignore` `.ckignore` `.clang-format-ignore` `.coffeelintignore` `.cursorignore` `.cvsignore` `.dockerignore` `.easignore` `.eleventyignore` `.elpaignore` `.eslint-ignore` `.eslintignore` `.gitignore` `.ignore` `.markdownlintignore` `.nodemonignore` `.npmignore` `.nxignore` `.prettierignore` `.rgignore` `.stow-local-ignore` `.stylelintignore` `.vercelignore` `.vscodeignore` `gitignore-global` `gitignore_global` |  |
+| Ignore List |  | 822 | 0 | `.gitignore` `.ignore` `.npmignore` `.helmignore` `.prettierignore` `.eslintignore` `.dockerignore` `.containerignore` | `.agignore` `.aiexclude` `.aiignore` `.atomignore` `.babelignore` `.bzrignore` `.ckignore` `.clang-format-ignore` `.coffeelintignore` `.cursorignore` `.cvsignore` `.dockerignore` `.easignore` `.eleventyignore` `.elpaignore` `.eslint-ignore` `.eslintignore` `.gitignore` `.ignore` `.markdownlintignore` `.nodemonignore` `.npmignore` `.nxignore` `.prettierignore` `.rgignore` `.stow-local-ignore` `.stylelintignore` `.vercelignore` `.vscodeignore` `gitignore-global` `gitignore_global` |  |
 | INI |  | 2086 | 0 | `.ini` `.cnf` `.dof` `.lektorproject` `.mount` `.network` `.prefs` `.service` `.socket` `.target` `.timer` `.url` | `.buckconfig` `.codespellrc` `.coveragerc` `.flake8` `.gitreview` `.perlcriticrc` `.pylintrc` `buildozer.spec` `pylintrc` `vlcrc` |  |
 | Intel HEX |  |  |  | `.ihex` |  |  |
 | Isabelle |  | 2100 | 0 | `.thy` |  |  |
