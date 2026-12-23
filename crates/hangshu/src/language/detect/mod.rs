@@ -121,6 +121,18 @@ mod tests {
             ("a.inc", "<?php\n", "PHP"),
             ("a.inc", "#!/bin/sh\n", "Shell"),
             ("a.pl", "#!/usr/bin/perl\n%a = ();\n", "Perl"),
+            ("a.t", "use v6;\nmy $a;\nsub b {}\n", "Raku"),
+            ("a.t", "use strict;\n", "Perl"),
+            ("a.m", ":- module a.\n% b\n% c\n", "Mercury"),
+            ("a.pp", "unit A;\ninterface\n", "Pascal"),
+            ("a.pp", "class a {\n", "Puppet"),
+            ("a.spec", "Gem::Specification.new\n", "Ruby"),
+            ("a.spec", "Name: a\n", "RPM Specfile"),
+            ("a.cfg", "[a]\nb = 1\n", "INI"),
+            ("a.x", "SECTIONS\n{\n", "LD Script"),
+            ("a.yy", "{\n  \"a\": 1\n}\n", "JSON"),
+            ("a.rs", "<?xml version=\"1.0\"?>\n<a/>\n", "XML"),
+            ("a.svg", "<?xml version=\"1.0\"?>\n<svg/>\n", "SVG"),
         ] {
             assert_eq!(detect(path, text), Some(name), "{path}: {text}");
         }

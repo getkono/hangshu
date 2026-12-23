@@ -1,5 +1,6 @@
 //! The built-in languages, by comment style. Names, extensions and the plainer syntaxes derive from
-//! tokei's `languages.json`: MIT OR Apache-2.0, copyright 2016 Erin Power and contributors.
+//! tokei's `languages.json`: MIT OR Apache-2.0, copyright 2016 Erin Power and contributors. More
+//! names and extensions come from GitHub Linguist: MIT, copyright 2017 GitHub, Inc.
 
 mod c;
 mod dash;

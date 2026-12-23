@@ -34,7 +34,28 @@ const OBJC: &[&str] =
 const VERILOG: &[&str] =
     &["module ", "endmodule", "`timescale", "`include", "`define", "always ", "always@", "assign "];
 
+/// Lines that settle a contest alone.
+const TELLING: &[(&str, &str)] = &[
+    ("Raku", "use v6"),
+    ("Mercury", ":- module"),
+    ("Mercury", ":- interface"),
+    ("Objective-C", "@interface"),
+    ("Objective-C", "@implementation"),
+    ("OpenEdge ABL", "USING Progress"),
+    ("PHP", "<?php"),
+];
+
+const PERL: &[&str] =
+    &["use strict", "use warnings", "use Test::", "my ", "sub ", "package ", "=head", "1;"];
+const RAKU: &[&str] =
+    &["use v6", "class ", "role ", "module ", "unit ", "grammar ", "multi ", "plan ", "method "];
+
 const CONTESTS: &[Contest] = &[
+    Contest {
+        extension: "yy",
+        quiet: true,
+        candidates: &[("Yacc", &["%"]), ("JSON", &["{", "\""])],
+    },
     Contest {
         extension: "y",
         quiet: true,
@@ -54,7 +75,7 @@ const CONTESTS: &[Contest] = &[
         candidates: &[
             ("MATLAB", &["function ", "function[", "classdef ", "%", "end;", "clear", "clc"]),
             ("Objective-C", OBJC),
-            ("Mercury", &[":- "]),
+            ("Mercury", &[":- ", "%-"]),
             ("Wolfram", &["(*", "Begin[", "BeginPackage["]),
         ],
     },
@@ -93,6 +114,7 @@ const CONTESTS: &[Contest] = &[
             ("Prolog", &[":- ", "%"]),
             ("QMake", &["TEMPLATE", "QT ", "SOURCES", "HEADERS", "TARGET", "CONFIG", "include("]),
             ("ProGuard", &["-keep", "-dontwarn", "-dontobfuscate", "-dontoptimize", "-include"]),
+            ("INI", &["["]),
             ("IDL", &["PRO ", "pro ", "function ", ";+", "compile_opt"]),
         ],
     },
@@ -116,6 +138,7 @@ const CONTESTS: &[Contest] = &[
         candidates: &[
             ("VB6/VBA", &["VERSION ", "Attribute VB_", "Option Explicit", "Private Sub "]),
             ("TeX", &["\\", "%"]),
+            ("OpenEdge ABL", &["CLASS ", "METHOD ", "USING ", "DEFINE "]),
             ("Apex", &["public ", "global ", "private ", "@isTest", "/**"]),
         ],
     },
@@ -144,7 +167,9 @@ const CONTESTS: &[Contest] = &[
             ("PHP", &["<?"]),
             ("Bitbake", &["SRC_URI", "SUMMARY", "DEPENDS", "LICENSE", "do_", "PV "]),
             ("C++ Header", CPP),
-            ("Pascal", &["{$", "procedure ", "unit "]),
+            ("Pascal", &["{$", "{", "procedure ", "function ", "unit ", "begin", "end;"]),
+            ("SQL", &["CREATE ", "INSERT ", "SELECT ", "DROP "]),
+            ("HTML", &["<!DOCTYPE", "<html", "<div", "<p", "</"]),
             ("Assembly", &["%macro", "%define", ";", ".macro"]),
         ],
     },
@@ -157,6 +182,113 @@ const CONTESTS: &[Contest] = &[
             ("OpenEdge ABL", &["DEFINE ", "DEF ", "define ", "FOR EACH", "&SCOPED"]),
         ],
     },
+    Contest { extension: "t", quiet: true, candidates: &[("Perl", PERL), ("Raku", RAKU)] },
+    Contest { extension: "pm", quiet: true, candidates: &[("Perl", PERL), ("Raku", RAKU)] },
+    Contest {
+        extension: "pp",
+        quiet: true,
+        candidates: &[
+            ("Puppet", &["class ", "define ", "node ", "include ", "package ", "file "]),
+            (
+                "Pascal",
+                &["{$", "unit ", "program ", "uses", "interface", "implementation", "begin"],
+            ),
+        ],
+    },
+    Contest {
+        extension: "tmpl",
+        quiet: true,
+        candidates: &[
+            ("Templ", &["templ ", "package ", "import ", "css "]),
+            ("Go HTML", &["{{", "<"]),
+        ],
+    },
+    Contest {
+        extension: "l",
+        quiet: true,
+        candidates: &[("Lex", &["%"]), ("Common Lisp", &["(def", ";"])],
+    },
+    Contest {
+        extension: "f",
+        quiet: true,
+        candidates: &[
+            (
+                "FORTRAN Legacy",
+                &["c ", "C ", "* ", "subroutine ", "SUBROUTINE ", "program ", "integer "],
+            ),
+            ("Forth", &[": ", "\\ ", "( "]),
+        ],
+    },
+    Contest {
+        extension: "for",
+        quiet: true,
+        candidates: &[
+            (
+                "FORTRAN Legacy",
+                &["c ", "C ", "* ", "subroutine ", "SUBROUTINE ", "program ", "integer "],
+            ),
+            ("Forth", &[": ", "\\ ", "( "]),
+        ],
+    },
+    Contest {
+        extension: "shader",
+        quiet: true,
+        candidates: &[
+            ("ShaderLab", &["Shader ", "SubShader", "Properties", "Pass", "CGPROGRAM"]),
+            ("GLSL", &["#version", "precision ", "uniform ", "varying ", "void main"]),
+        ],
+    },
+    Contest {
+        extension: "nb",
+        quiet: true,
+        candidates: &[("Wolfram", &["(*", "Notebook["]), ("Plain Text", &[])],
+    },
+    Contest {
+        extension: "ml",
+        quiet: true,
+        candidates: &[
+            ("OCaml", &["let ", "open ", "module ", "type "]),
+            ("Standard ML (SML)", &["fun ", "structure ", "signature ", "val ", "datatype "]),
+        ],
+    },
+    Contest {
+        extension: "x",
+        quiet: true,
+        candidates: &[
+            ("Alex", &["%wrapper", "$", "@", ":-", "tokens :-"]),
+            ("LD Script", &["SECTIONS", "OUTPUT_", "ENTRY(", "MEMORY", "PROVIDE"]),
+        ],
+    },
+    Contest {
+        extension: "cs",
+        quiet: true,
+        candidates: &[
+            ("C#", &["using ", "namespace ", "//", "public ", "class ", "{"]),
+            ("Smalltalk", &["!", "\""]),
+        ],
+    },
+    Contest {
+        extension: "spec",
+        quiet: true,
+        candidates: &[
+            ("RPM Specfile", &["Name:", "Version:", "%"]),
+            ("Python", &["a = Analysis", "import ", "exe = EXE", "pyz = PYZ"]),
+            ("Ruby", &["Gem::", "require ", "describe "]),
+        ],
+    },
+    Contest {
+        extension: "cfg",
+        quiet: true,
+        candidates: &[("Forge Config", &["B:", "I:", "S:", "D:"]), ("INI", &["["])],
+    },
+    Contest {
+        extension: "rpy",
+        quiet: true,
+        candidates: &[
+            ("Ren'Py", &["label ", "define ", "init ", "scene ", "show ", "screen ", "$ "]),
+            ("Python", &["import ", "from ", "def ", "class "]),
+        ],
+    },
 ];
 
 /// Decides between the languages that share `extension`; `claimed` holds it by default.
@@ -166,6 +298,10 @@ pub(super) fn settle(
     claimed: Language,
     text: &[u8],
 ) -> Detection {
+    let is_xml = text.starts_with(b"<?xml");
+    if is_xml && !claimed.definition().syntax.iter().any(|token| token.open.starts_with('<')) {
+        return registry.named("XML").unwrap_or(claimed).into();
+    }
     let Some(contest) = CONTESTS.iter().find(|contest| contest.extension == extension) else {
         return claimed.into();
     };
@@ -196,8 +332,9 @@ pub(super) fn settle(
         let starts_line = |start: &&str| {
             start.len() <= line.len() && start.bytes().zip(line).all(|(a, &b)| a == b)
         };
-        for ((_, starts), score) in contest.candidates.iter().zip(&mut scores) {
-            *score += u32::from(starts.iter().any(starts_line));
+        for ((name, starts), score) in contest.candidates.iter().zip(&mut scores) {
+            let telling = TELLING.iter().any(|(of, start)| of == name && starts_line(start));
+            *score += if telling { 1000 } else { u32::from(starts.iter().any(starts_line)) };
         }
     }
     let best = scores.iter().copied().max().unwrap_or(0);
