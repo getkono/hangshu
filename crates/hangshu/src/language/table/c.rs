@@ -63,6 +63,7 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("JSX").extensions(&["jsx"]).syntax(JSX).verified(),
     Definition::new("Julius").extensions(&["julius"]).syntax(&[SLASHES, STARS, DOUBLE, SINGLE, BACKTICK]),
     Definition::new("Koka").extensions(&["kk"]).interpreters(&["koka"]).syntax(&[SLASHES, STARS_NESTED, DOUBLE]),
+    Definition::new("KDL").extensions(&["kdl"]).syntax(&[SLASHES, STARS_NESTED, Token::raw("\"\"\"", b'#', 1), Token::raw("\"", b'#', 1), Token::raw("\"", b'#', 0).prefixed(&["r"]), TRIPLE, DOUBLE.multiline()]).note("What `/-` comments out counts as code.").verified(),
     Definition::new("Kotlin").extensions(&["kt", "kts", "ktm"]).syntax(&[STARS_DOC.nested("/*"), SLASHES, STARS_NESTED, TRIPLE_RAW, DOUBLE, CHAR]).verified(),
     Definition::new("LALRPOP").extensions(&["lalrpop"]).syntax(&[SLASHES, Token::string("r##\"", "\"##").multiline(), Token::string("r#\"", "\"#").multiline(), DOUBLE, Token::string("#\"", "\"#").multiline()]),
     Definition::new("Lauterbach PRACTICE Script").extensions(&["cmm"]).syntax(&[Token::line(";"), SLASHES, DOUBLE]),

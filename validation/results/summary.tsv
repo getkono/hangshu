@@ -1,7 +1,7 @@
 corpus	result	files
 linguist	missed	112
-linguist	right	1541
-linguist	unknown, left alone	1473
+linguist	right	1548
+linguist	unknown, left alone	1466
 linguist	unknown, taken for another	355
 linguist	wrong	44
 pygments	missed	6

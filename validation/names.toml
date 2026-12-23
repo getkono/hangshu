@@ -113,6 +113,7 @@
 "Haml" = "Ours: the lines indented under a comment count as code."
 "Jupyter Notebooks" = "Rule: hangshu counts the cells, the grammar their JSON."
 "Just" = "Ours: a `#!` line inside a recipe counts as comment."
+"KDL" = "Ours: `/-`, which comments out what follows it, is not known."
 "Lex" = "Theirs: the grammar misses comments inside actions."
 "Liquid" = "Theirs: the text inside a comment."
 "LOLCODE" = "Theirs: `BTW` starts no comment without a space."

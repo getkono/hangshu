@@ -16,6 +16,7 @@ Gml	linguist/samples/Game Maker Language/jsonion_test.gml	496	85	Theirs: the gra
 Haml	linguist/samples/Haml/buttons.html.haml.deface	2	1	Ours: the lines indented under a comment count as code.
 Jupyter Notebooks	linguist/samples/Jupyter Notebook/JupyterNotebook.ipynb	7	33	Rule: hangshu counts the cells, the grammar their JSON.
 Just	linguist/samples/Just/kitchen-sink.just	138	1	Ours: a `#!` line inside a recipe counts as comment.
+KDL	linguist/samples/KDL/niri.kdl	12	11	Ours: `/-`, which comments out what follows it, is not known.
 LOLCODE	linguist/samples/LOLCODE/LOLTracer.lol	618	1	Theirs: `BTW` starts no comment without a space.
 Lex	linguist/samples/Lex/zend_ini_scanner.l	549	2	Theirs: the grammar misses comments inside actions.
 Autoconf	linguist/samples/M4Sugar/ax_ruby_devel.m4	61	35	Theirs: the grammar misses `dnl` and `#` inside arguments.

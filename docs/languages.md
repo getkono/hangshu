@@ -1,9 +1,9 @@
 # Languages
 
-354 languages, from the definitions in the source.
+355 languages, from the definitions in the source.
 
-- **Tested**: 61 have tests of their own.
-- **Compared**: the lines of 270 were compared with what Pygments or a TextMate grammar makes of them, and of
+- **Tested**: 62 have tests of their own.
+- **Compared**: the lines of 271 were compared with what Pygments or a TextMate grammar makes of them, and of
   49 more only tokei's totals. The rest were compared with nothing.
 - **Contested**: lines the others read differently, whoever is right. [Why](../validation/results/contested.tsv).
 
@@ -178,6 +178,7 @@
 | Kaem |  | totals |  | `.kaem` |  |  |
 | Kakoune script |  | 682 | 0 | `.kak` | `kakrc` |  |
 | Kconfig |  | 1973 | 0 |  | `kconfig` |  |
+| KDL | ✓ | 399 | 11 | `.kdl` |  | What `/-` comments out counts as code. |
 | Koka |  | 868 | 0 | `.kk` |  |  |
 | Korn shell |  | 17 | 0 | `.ksh` | `.kshrc` `kshrc` |  |
 | Kotlin | ✓ | 94 | 0 | `.kt` `.kts` `.ktm` |  |  |

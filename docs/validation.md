@@ -20,23 +20,23 @@ Each line of real source, classified by hangshu and by a lexer its language's ow
   3.12 allows, is read wrongly.
 - It is run by hand, by scripts that are not in this repository. Files the lexers reject, and a few with
   form feeds or bare carriage returns, were left out.
-- It covers 4 languages of the [354](languages.md).
+- It covers 4 languages of the [355](languages.md).
 
 ## Against other readers of the same files
 
-`mise run validate` compares every line of 2,144 sample files with [Pygments](https://pygments.org) and
+`mise run validate` compares every line of 2,151 sample files with [Pygments](https://pygments.org) and
 with the TextMate grammars GitHub highlights with, and the totals with tokei. Versions are fixed, it takes
 about a minute, and CI fails if what it finds changes. The files are Linguist's, Pygments' and tokei's own.
 
 | | |
 | --- | ---: |
 | Languages read by both Pygments and a grammar | 153 |
-| By one of them | 117 |
+| By one of them | 118 |
 | By tokei only, as totals | 49 |
 | By nothing, for want of a file | 35 |
-| Lines compared | 425,587 |
+| Lines compared | 425,986 |
 
-- A line is contested where every reader there is disagrees with hangshu. That is so in 37 of the 270
+- A line is contested where every reader there is disagrees with hangshu. That is so in 38 of the 271
   languages. [Each has a reason](../validation/results/contested.tsv), of three kinds: *theirs*, a fault in
   the other reader; *rule*, a choice such as counting prose as comment; and *ours*, a known fault here, which
   [the list of languages](languages.md) notes too. We judged which is which.
@@ -49,13 +49,13 @@ The same run checks these against labels others gave:
 
 | | Files | Right | Wrong | Not recognised |
 | --- | ---: | ---: | ---: | ---: |
-| Language, Linguist's samples | 1,697 | 1,541 | 44 | 112 |
+| Language, Linguist's samples | 1,704 | 1,548 | 44 | 112 |
 | Language, Pygments' samples | 241 | 233 | 2 | 6 |
 | Generated or not, Linguist's tests | 75 | 61 | 14 | |
 
 - We tuned detection on Linguist's samples, so that rate flatters us. Pygments' were not used, and its two
   wrong ones differ only in what they are filed under.
-- Of 1,828 more of Linguist's samples, in languages hangshu does not know, 355 are taken for another
+- Of 1,821 more of Linguist's samples, in languages hangshu does not know, 355 are taken for another
   language, as `.m` files in M are for MATLAB. [All of them](../validation/results/detection.tsv).
 
 Test code was compared, by hand, with `syn`, a Rust parser, on 12,306 files of published crates: 5,346,212

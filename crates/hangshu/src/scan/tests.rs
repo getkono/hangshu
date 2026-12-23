@@ -54,6 +54,38 @@ fn pkl() {
 }
 
 #[test]
+fn kdl() {
+    check(
+        "KDL",
+        &[],
+        r###"
+        #|// a "
+        #|/* a /* nested
+        #|*/ */
+        c|url "https://kdl.dev" /* a
+        #|*/
+        c|a "\" // text" #true
+        c|b """
+        c|  // "text"
+        .|
+        c|  """
+        c|c #"""
+        c|  """ // still text
+        c|  """#
+        c|d ##"C:"# // text
+        c|// text"##
+        c|e r"C:" r#"a " /*"#
+        c|f "one
+        c|// two"
+        c|/-g {
+        #|  // h
+        c|}
+    "###
+        .trim_end(),
+    );
+}
+
+#[test]
 fn rust() {
     check(
         "Rust",
