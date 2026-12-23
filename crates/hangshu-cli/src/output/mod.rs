@@ -7,7 +7,7 @@ pub(crate) mod table;
 
 use std::collections::BTreeMap;
 
-use hangshu::{Counts, FileReport, Roles, Skip, TreeReport};
+use hangshu::{Counts, FileReport, Language, Roles, Skip, TreeReport};
 
 use crate::{
     args::{Args, Sort},
@@ -18,6 +18,8 @@ use crate::{
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Row {
     pub(crate) name: String,
+    /// Of a file.
+    pub(crate) language: Option<Language>,
     pub(crate) files: u64,
     pub(crate) counts: Counts,
     pub(crate) tests: Counts,
@@ -27,6 +29,7 @@ impl Row {
     fn of(file: &FileReport) -> Self {
         Self {
             name: file.path.display().to_string(),
+            language: Some(file.language),
             files: 1,
             counts: file.counts(),
             tests: file.role(Roles::TEST),

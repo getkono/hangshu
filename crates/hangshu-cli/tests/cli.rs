@@ -66,9 +66,9 @@ Total         3     10     5         4       1      2
 #[test]
 fn csv_follows_sort_and_filters() {
     let root = tree("csv", FILES);
-    let header = "file,files,lines,code,comments,blanks\n";
-    let rust = "./a.rs,1,5,3,1,1\n";
-    let hidden = "./.hidden.rs,1,1,1,0,0\n";
+    let header = "file,language,files,lines,code,comments,blanks\n";
+    let rust = "./a.rs,Rust,1,5,3,1,1\n";
+    let hidden = "./.hidden.rs,Rust,1,1,1,0,0\n";
     let csv = ["--files", "--format", "csv", "--types", "rust"];
     check(&root, &csv, "", 0, &format!("{header}{rust}"), "");
     let args = [&csv[..], &["--hidden", "--sort", "lines", "--reverse"]].concat();
