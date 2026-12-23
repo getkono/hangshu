@@ -1,0 +1,355 @@
+language	files	lines	contested	pygments	grammar	tokei	tokei differs
+ActionScript	4	452	0	4	4	4	0
+Alloy	5	594	0	5	4	5	0
+Apex	11	1910	0	0	11	6	6
+Arduino C++	1	0	0	0	0	1	0
+Ark TypeScript	3	251	0	0	3	3	0
+ASN.1	3	471	0	3	2	2	0
+ATS	10	1860	14	0	9	10	0
+AutoHotKey	4	90	0	4	4	1	0
+Ballerina	6	107	0	0	5	6	0
+Bicep	4	213	0	0	3	4	0
+C	65	43850	1	65	64	62	2
+C Header	0	0	0	0	0	0	0
+C#	12	1003	21	8	11	10	2
+C++	62	22067	0	62	61	58	12
+C++ Header	1	21	0	1	0	1	0
+C++ Module	1	46	0	1	0	1	0
+C3	2	190	0	0	1	2	0
+Cairo	6	565	0	0	5	6	0
+Cangjie	3	357	0	0	2	3	0
+Carbon	5	154	0	5	5	0	0
+Cassius	0	0	0	0	0	0	0
+Ceylon	2	67	0	2	2	2	0
+Chapel	7	2610	0	7	6	7	0
+Circom	4	189	0	0	3	4	0
+CodeQL	7	320	0	7	6	7	0
+ColdFusion CFScript	2	257	0	0	2	2	0
+CSS	4	7237	0	4	4	4	0
+CUDA	4	163	0	4	3	3	0
+CUE	3	771	0	0	2	3	0
+D	12	1134	0	12	11	12	0
+Dart	7	488	0	7	7	7	0
+Device Tree	1	214	0	1	0	1	0
+Dream Maker	2	87	0	0	1	2	0
+Factor	2	398	0	2	1	2	1
+FlatBuffers Schema	3	315	0	0	2	3	0
+GDShader	7	362	0	0	6	6	0
+Gleam	4	559	0	4	3	4	0
+Glimmer JS	3	103	0	0	2	3	1
+Glimmer TS	3	106	0	0	2	3	0
+GLSL	22	2504	0	22	22	13	0
+Gml	12	6374	291	0	11	12	2
+GNU Style Assembly	7	2065	3	7	6	6	0
+Go	8	2161	0	8	7	8	0
+Graphviz	3	136	0	3	3	0	0
+Groovy	10	206	0	10	10	8	3
+Haxe	0	0	0	0	0	0	0
+HCL	8	724	0	8	7	5	0
+Headache	1	0	0	0	0	1	0
+HLSL	6	562	0	6	6	6	0
+HolyC	5	573	0	0	5	5	0
+JAI	2	74	0	0	2	2	0
+Java	16	5994	0	16	15	15	0
+JavaScript	43	32460	0	43	42	32	9
+JSLT	1	126	0	1	0	1	0
+Jsonnet	3	147	0	3	2	3	1
+JSX	1	54	0	1	0	1	0
+Julius	0	0	0	0	0	0	0
+Koka	5	868	0	5	4	5	0
+Kotlin	2	94	0	2	2	2	0
+LALRPOP	1	0	0	0	0	1	0
+Lauterbach PRACTICE Script	0	0	0	0	0	0	0
+LD Script	4	454	0	0	4	3	1
+LESS	1	14	0	1	1	1	0
+Lex	2	1001	2	0	2	2	0
+Lingua Franca	1	0	0	0	0	1	0
+LiveScript	3	106	0	3	2	3	0
+Logtalk	3	542	0	3	2	3	0
+Lucius	0	0	0	0	0	0	0
+Menhir	1	0	0	0	0	1	0
+Metal Shading Language	2	99	0	0	1	2	0
+Mlatu	1	0	0	0	0	1	0
+Modelica	14	5919	0	14	13	14	2
+Monkey C	2	227	0	0	1	2	0
+MoonBit	8	554	0	0	8	6	0
+Nextflow	5	748	0	0	4	4	3
+Objective-C	23	12543	0	23	23	23	1
+Objective-C++	2	2150	0	2	2	2	0
+Odin	4	2043	1	4	3	4	1
+OpenCL	2	36	0	0	2	2	1
+OpenQASM	2	15	0	0	1	2	0
+OpenSCAD	3	50	0	3	2	3	0
+Oz	1	52	0	0	1	1	0
+Pest	1	0	0	0	0	1	0
+Phix	1	85	0	1	0	1	1
+PHP	21	8195	4	21	21	13	2
+Pkl	3	252	0	0	3	0	0
+Poke	1	0	0	0	0	1	0
+Pony	8	674	0	8	7	8	1
+PostCSS	4	178	0	0	2	3	0
+Processing	1	36	0	0	1	1	0
+Protocol Buffers	1	27	0	0	1	1	0
+PSL Assertion	0	0	0	0	0	0	0
+Pug	3	25	0	3	2	2	0
+QCL	0	0	0	0	0	0	0
+QML	3	287	0	3	2	2	0
+Redscript	3	595	0	0	2	3	0
+ReScript	2	866	0	0	2	2	0
+Rust	6	4235	1	6	5	5	3
+Rusty Object Notation	2	15	0	0	1	2	0
+Sass	1	11	0	1	1	1	0
+Scala	34	1118	0	34	34	29	1
+SCSS	1	14	0	1	1	1	0
+ShaderLab	4	544	0	0	3	4	0
+SIL	0	0	0	0	0	0	0
+Slang	7	365	0	0	6	7	0
+Slint	4	809	0	0	3	4	0
+SmPL	1	129	0	0	1	0	0
+Solidity	2	134	0	2	1	2	0
+Specman e	0	0	0	0	0	0	0
+SQF	2	87	0	0	2	1	0
+Stan	5	347	0	5	4	5	0
+Stata	8	710	0	8	7	2	0
+Stratego/XT	1	0	0	0	0	1	0
+Stylus	2	31	0	0	1	2	0
+Swift	45	457	0	45	44	45	0
+SWIG	8	3366	0	8	7	7	0
+SystemVerilog	5	268	0	5	5	5	0
+Tact	4	466	0	4	3	4	0
+Templ	2	62	0	0	1	2	0
+Thrift	3	57	0	3	2	3	1
+TSX	6	1867	0	5	5	6	1
+TTCN-3	1	0	0	0	0	1	0
+TypeScript	10	988	0	10	9	10	3
+Typst	4	288	0	4	3	4	0
+Unreal Script	2	654	0	0	2	2	1
+Unreal Shader	0	0	0	0	0	0	0
+Unreal Shader Header	0	0	0	0	0	0	0
+V	9	400	0	9	9	9	6
+Vala	0	0	0	0	0	0	0
+Verilog	17	1616	0	17	17	17	15
+VHDL	3	213	0	3	2	3	0
+Virgil	0	0	0	0	0	0	0
+WebGPU Shader Language	2	60	0	2	1	2	0
+Xcode Config	0	0	0	0	0	0	0
+Xtend	4	210	0	4	3	4	0
+Yacc	1	122	0	0	1	0	0
+ZenCode	2	143	4	0	1	2	0
+Zig	6	406	0	6	5	5	1
+ZoKrates	1	0	0	0	0	1	0
+8th	1	0	0	0	0	1	0
+Ada	3	296	0	3	3	3	0
+Agda	2	148	0	2	2	2	0
+Cabal	4	231	0	0	4	2	0
+Cogent	1	0	0	0	0	1	0
+DAML	1	0	0	0	0	1	0
+Dhall	3	306	0	0	2	3	1
+Eiffel	9	899	0	9	8	9	2
+Elm	4	308	0	4	4	4	0
+Futhark	3	216	0	3	2	3	0
+Haskell	8	892	0	8	8	8	1
+Idris	2	143	0	2	2	2	1
+Isabelle	3	2100	0	3	3	3	2
+Lean	4	458	0	4	4	4	1
+Lua	15	1880	0	15	15	8	5
+MoonScript	1	903	0	1	1	1	0
+PureScript	5	543	0	5	5	5	0
+SQL	15	5152	3	15	14	9	2
+Unison	1	0	0	0	0	1	0
+ABAP	1	219	0	1	1	1	0
+Alex	0	0	0	0	0	0	0
+APL	5	428	0	4	4	3	0
+ASP	2	104	0	0	2	2	1
+Batch	2	299	81	2	2	2	2
+BrightScript	2	305	0	0	1	2	0
+COBOL	5	2644	0	5	5	5	1
+ColdFusion	1	50	2	0	1	1	1
+Dust.js	1	0	0	0	0	1	1
+Emojicode	1	0	0	0	0	1	0
+Erlang	18	2507	0	18	18	3	0
+FEN	0	0	0	0	0	0	0
+Forth	17	2063	0	17	17	17	4
+FORTRAN Legacy	1	340	0	1	0	1	0
+FORTRAN Modern	9	1299	0	9	9	9	7
+FreeMarker	5	155	0	0	4	5	1
+Haml	3	50	7	3	2	2	1
+Happy	0	0	0	0	0	0	0
+HEX	0	0	0	0	0	0	0
+HICAD	1	0	0	0	0	1	0
+IDL	6	1271	0	6	6	5	5
+Intel HEX	0	0	0	0	0	0	0
+JSON	42	3884	0	42	42	6	0
+K	1	0	0	0	0	1	0
+LOLCODE	2	795	1	0	1	2	1
+MATLAB	41	3053	0	41	41	41	37
+Max	3	735	0	0	2	1	0
+Mercury	10	16650	0	0	10	9	9
+Mint	6	229	0	0	6	6	0
+OpenEdge ABL	8	1065	0	8	8	7	4
+PlantUML	8	371	0	0	7	5	1
+Prolog	13	1947	1	13	13	6	4
+Q	4	349	0	4	3	4	2
+Smalltalk	11	4619	0	9	9	2	0
+Spice Netlist	0	0	0	0	0	0	0
+TeX	7	1332	0	7	7	2	2
+The WenYan Programming Language	1	0	0	0	0	1	0
+UMPL	1	0	0	0	0	1	0
+Unreal Plugin	0	0	0	0	0	0	0
+Unreal Project	0	0	0	0	0	0	0
+VB6/VBA	26	6746	0	26	23	25	0
+VBScript	3	203	0	3	2	3	1
+Verilog Args File	0	0	0	0	0	0	0
+Vim Script	11	2245	0	11	11	2	2
+Visual Basic	4	1155	0	2	3	3	1
+Visual Studio Solution	1	96	0	0	1	1	0
+Apache Velocity	1	0	0	0	0	1	1
+Autoconf	3	361	40	0	3	2	1
+Automake	5	1974	4	5	0	5	0
+AWK	3	247	0	3	0	3	0
+Bash	4	2901	0	4	0	4	1
+Bazel	1	18	0	1	0	1	0
+Bitbake	8	465	0	8	7	8	1
+BQN	3	104	0	3	2	3	0
+C Shell	2	4414	0	2	2	1	0
+CMake	9	314	0	9	8	9	1
+CoffeeScript	13	2005	0	13	13	12	2
+Crystal	5	3334	0	5	4	5	0
+Cython	1	29	0	1	0	1	0
+D2	3	203	0	0	2	3	0
+Dockerfile	4	90	0	4	3	2	0
+Ebuild	1	0	0	0	0	1	0
+EdgeDB Schema Definition	1	0	0	0	0	1	0
+EdgeQL	3	20	0	0	2	3	0
+EditorConfig	3	143	0	0	3	0	0
+Elixir	7	1362	0	7	7	6	0
+Elvish	2	445	0	0	1	2	0
+Fish	4	807	0	4	4	4	0
+Forge Config	1	0	0	0	0	1	0
+GDB Script	3	295	21	0	2	2	0
+GDScript	5	666	0	5	5	5	0
+Gherkin (Cucumber)	3	39	0	0	2	2	0
+Git Attributes	1	11	0	0	1	0	0
+Gnuplot	9	571	0	9	9	1	1
+GraphQL	19	844	0	19	18	17	0
+Gwion	1	0	0	0	0	1	0
+Hex0	1	0	0	0	0	1	0
+Hex1	1	0	0	0	0	1	0
+Hex2	1	0	0	0	0	1	0
+hledger	1	0	0	0	0	1	0
+Ignore List	32	822	0	0	32	0	0
+Janet	4	249	0	4	3	4	1
+jq	3	287	0	0	2	3	0
+Julia	3	461	0	3	3	2	0
+Just	3	229	1	0	2	3	0
+Kaem	1	0	0	0	0	1	0
+Kakoune script	4	682	0	0	3	3	2
+Kconfig	1	1973	0	1	0	0	0
+Korn shell	1	17	0	1	0	1	0
+KV Language	2	100	0	0	1	2	0
+M1 Assembly	1	0	0	0	0	1	0
+M4	6	249	0	0	5	6	1
+Madlang	0	0	0	0	0	0	0
+Makefile	14	1115	0	14	13	7	2
+Meson	4	118	0	4	3	4	0
+Mojo	4	328	21	4	3	4	0
+Nim	8	2326	0	8	8	6	1
+Nix	2	160	0	2	2	2	0
+Not Quite Perl	1	0	0	0	0	1	0
+Nushell	2	242	0	0	2	2	0
+Open Policy Agent	5	140	0	0	4	5	0
+OpenType Feature File	1	0	0	0	0	1	0
+Pacman's makepkg	1	0	0	0	0	1	0
+Pan	20	729	0	20	19	20	0
+Perl	31	9892	0	31	31	19	8
+PO File	2	0	0	0	0	2	0
+PowerShell	7	484	0	6	6	7	1
+ProGuard	3	0	0	0	0	3	3
+PRQL	1	22	0	1	0	1	0
+Puppet	7	479	0	7	6	7	0
+Pyret	2	225	0	0	1	2	0
+Python	29	6178	1	29	28	15	0
+QMake	4	57	0	0	4	2	2
+R	12	1013	0	12	12	4	0
+Rakefile	1	10	0	1	0	1	0
+Raku	28	5923	2	28	27	19	9
+Ren'Py	2	1424	1	0	1	2	0
+Roc	5	1108	0	0	4	5	0
+RPM Specfile	4	781	40	0	3	4	0
+Ruby	42	4289	0	42	40	16	3
+Scons	1	0	0	0	0	1	0
+Shell	63	2605	0	63	63	16	1
+Snakemake	5	277	0	0	4	4	0
+Starlark	12	1686	0	12	12	8	0
+TCL	7	1350	0	7	7	1	0
+TOML	10	3223	0	10	10	2	1
+Uiua	4	119	0	0	3	4	0
+Ur/Web Project	1	0	0	0	0	1	0
+YAML	20	2663	0	20	19	4	1
+Zsh	0	0	0	0	0	0	0
+ABNF	4	232	0	4	3	4	0
+Arturo	2	465	0	2	0	2	1
+Assembly	13	5272	0	13	13	9	5
+Autoit	1	29	0	1	1	1	0
+Bean	1	0	0	0	0	1	0
+CIL (SELinux)	1	0	0	0	0	1	0
+Clojure	15	890	0	15	14	9	0
+ClojureC	1	0	0	0	0	1	0
+ClojureScript	2	71	0	2	0	2	0
+Common Lisp	10	3289	0	10	10	8	4
+Edn	2	76	0	0	1	2	0
+Emacs Dev Env	1	0	0	0	0	1	0
+Emacs Lisp	14	472	0	13	12	4	1
+Fennel	4	825	0	4	3	4	0
+Godot TextScene	5	380	0	0	5	1	0
+Hy	4	197	0	4	4	3	0
+INI	38	2086	0	38	38	7	0
+LLVM	1	21	0	1	0	1	0
+Module-Definition	1	0	0	0	0	1	0
+Racket	4	833	1	4	3	4	0
+Scheme	11	3200	0	11	10	7	1
+SRecode Template	2	45	0	0	1	2	0
+WebAssembly	7	381	0	7	6	7	0
+.NET Resource	0	0	0	0	0	0	0
+AsciiDoc	4	51	34	0	3	3	3
+ASP.NET	4	88	0	0	4	3	0
+Astro	1	56	2	0	1	1	0
+AXAML	0	0	0	0	0	0	0
+Blade	3	42	0	0	2	3	0
+Djot	0	0	0	0	0	0	0
+Go HTML	8	305	0	0	7	7	0
+Hamlet	0	0	0	0	0	0	0
+Handlebars	2	17	0	2	2	2	0
+HTML	11	1574	0	11	10	6	1
+Jinja2	3	109	0	3	2	2	0
+Jupyter Notebooks	2	210	33	0	1	2	2
+Liquid	4	240	1	4	3	4	1
+Markdown	12	1975	1383	0	12	3	0
+MDX	1	199	133	0	1	1	1
+MSBuild	1	0	0	0	0	1	0
+Mustache	4	37	0	0	4	4	0
+NuGet Config	1	0	0	0	0	1	0
+Org	3	334	259	3	0	3	3
+Plain Text	27	0	0	0	0	6	3
+Polly	0	0	0	0	0	0	0
+Razor	4	160	0	0	2	4	0
+ReStructuredText	1	329	249	0	1	1	0
+Ruby HTML	4	172	9	4	3	3	2
+Svelte	2	145	0	0	1	2	0
+SVG	0	0	0	0	0	0	0
+Tera	1	0	0	0	0	1	0
+Twig	2	4628	10	2	1	1	0
+Unreal Markdown	0	0	0	0	0	0	0
+Visual Studio Project	0	0	0	0	0	0	0
+Vue	4	146	0	4	3	4	0
+XAML	0	0	0	0	0	0	0
+XML	91	11087	0	78	91	21	2
+XSL	2	25	0	0	1	2	0
+Coq	15	13490	0	15	15	15	2
+F#	10	1426	0	3	9	10	0
+F*	1	0	0	0	0	1	0
+OCaml	11	6586	0	11	11	10	0
+Pascal	15	4864	0	15	15	12	5
+Standard ML (SML)	8	3018	0	8	8	3	0
+Ur/Web	4	164	0	0	2	4	0
+Wolfram	16	5298	2	16	16	8	5

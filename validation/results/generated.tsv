@@ -1,0 +1,15 @@
+result	file
+missed	linguist/samples/INI/metrics.frm
+missed	linguist/samples/JSON/2ea73365-b6f1-4bd1-a454-d57a67e50684.yy
+missed	linguist/samples/JSON/GMS2_Project.yyp
+missed	linguist/samples/JSON/VCT.yy
+missed	linguist/samples/PostScript/lambda.pfa
+missed	linguist/test/fixtures/C/image.h
+missed	linguist/test/fixtures/Data/bootstrap.css.map
+missed	linguist/test/fixtures/Data/sourcemap.v1.map
+missed	linguist/test/fixtures/Data/sourcemap.v3.map
+missed	linguist/test/fixtures/Generated/Rails/public/404.html
+missed	linguist/test/fixtures/Generated/Rails/public/406-unsupported-browser.html
+missed	linguist/test/fixtures/Generated/linked.css.map
+missed	linguist/test/fixtures/Generated/options_main.inherited.yy
+wrong	linguist/samples/YAML/filenames/yarn.lock

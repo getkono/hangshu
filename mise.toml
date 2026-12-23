@@ -45,3 +45,13 @@ run = [
 [tasks.languages]
 description = "Rewrite docs/languages.md"
 run = "REWRITE_DOCS=1 cargo test -q -p hangshu --test languages"
+
+[tasks.validate]
+description = "Compare with Pygments, TextMate grammars, Linguist and tokei; rewrite validation/results"
+tools = { node = "24", python = "3.14" }
+run = [
+  "validation/fetch.sh",
+  "cargo build -q --release --locked -p validation",
+  "cd target/validation && venv/bin/python -I ../../validation/compare.py",
+  "mise run languages",
+]

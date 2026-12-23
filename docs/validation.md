@@ -18,9 +18,50 @@ Each line of real source, classified by hangshu and by a lexer its language's ow
   after the fix.
 - The 12 lines left are in one file, `test_fstring.py`: an f-string whose `{}` spans lines, as Python
   3.12 allows, is read wrongly.
-- It ran once, by scripts that are not in this repository. Files the lexers reject, and a few with
+- It is run by hand, by scripts that are not in this repository. Files the lexers reject, and a few with
   form feeds or bare carriage returns, were left out.
 - It covers 4 languages of the [354](languages.md).
+
+## Against other readers of the same files
+
+`mise run validate` compares every line of 2,144 sample files with [Pygments](https://pygments.org) and
+with the TextMate grammars GitHub highlights with, and the totals with tokei. Versions are fixed, it takes
+about a minute, and CI fails if what it finds changes. The files are Linguist's, Pygments' and tokei's own.
+
+| | |
+| --- | ---: |
+| Languages read by both Pygments and a grammar | 153 |
+| By one of them | 117 |
+| By tokei only, as totals | 49 |
+| By nothing, for want of a file | 35 |
+| Lines compared | 425,587 |
+
+- A line is contested where every reader there is disagrees with hangshu. That is so in 37 of the 270
+  languages. [Each has a reason](../validation/results/contested.tsv), of three kinds: *theirs*, a fault in
+  the other reader; *rule*, a choice such as counting prose as comment; and *ours*, a known fault here, which
+  [the list of languages](languages.md) notes too. We judged which is which.
+- It found 23 wrong definitions. They are fixed, so these files are no longer unseen.
+- Many languages have only one or two short files. No contested line there means little.
+
+## Telling languages and generated files apart
+
+The same run checks these against labels others gave:
+
+| | Files | Right | Wrong | Not recognised |
+| --- | ---: | ---: | ---: | ---: |
+| Language, Linguist's samples | 1,697 | 1,541 | 44 | 112 |
+| Language, Pygments' samples | 241 | 233 | 2 | 6 |
+| Generated or not, Linguist's tests | 75 | 61 | 14 | |
+
+- We tuned detection on Linguist's samples, so that rate flatters us. Pygments' were not used, and its two
+  wrong ones differ only in what they are filed under.
+- Of 1,828 more of Linguist's samples, in languages hangshu does not know, 355 are taken for another
+  language, as `.m` files in M are for MATLAB. [All of them](../validation/results/detection.tsv).
+
+Test code was compared once with `syn`, a Rust parser, on 11,893 files of published crates: 5,259,640 lines, of
+which `syn` finds 687,042 to be tests. hangshu missed 3 of those, and marked 9,578 more. The ones we looked at
+were tests inside macros, which `syn` does not look into. For other languages, test code is told by path
+and by annotation, and has not been measured.
 
 ## Tests, on every commit
 
@@ -48,7 +89,7 @@ for part of those; the full run was not repeated.
 
 ## What nothing here shows
 
-- That the languages without ✓ are right. Most of their definitions derive from tokei's, and
-  carry its mistakes.
-- That test code, generated files or shared extensions such as `.h` are told apart correctly on real
-  projects. These are heuristics, with tests of their own but no measured error rate.
+- That the 84 languages no other reader has read line by line are right. Most of their definitions derive from
+  tokei's, and carry its mistakes.
+- That test code outside Rust is told apart correctly on real projects.
+- How often a shared extension such as `.h` is misjudged on real projects, rather than on samples.

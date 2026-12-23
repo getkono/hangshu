@@ -1,0 +1,614 @@
+result	label	detected	file
+missed	AsciiDoc		linguist/samples/AsciiDoc/list.asc
+missed	Assembly		linguist/samples/Assembly/cpu_feat.nas
+missed	Assembly		linguist/samples/Assembly/fftfpu.nas
+missed	C#		linguist/samples/C#/build.cake
+missed	C++		linguist/samples/C++/bug1163046.--skeleton.re
+missed	C++		linguist/samples/C++/cnokw.re
+missed	C++		linguist/samples/C++/cvsignore.re
+missed	C++		linguist/samples/C++/program.cp
+missed	C++		linguist/samples/C++/simple.re
+missed	CoffeeScript		linguist/samples/CoffeeScript/build.cake
+missed	Erlang		linguist/samples/Erlang/170-os-daemons.es
+missed	Erlang		linguist/samples/Erlang/compiler.app
+missed	Erlang		linguist/samples/Erlang/kernel.app
+missed	Erlang		linguist/samples/Erlang/single-context.es
+missed	GLSL		linguist/samples/GLSL/extrude_normals.gs
+missed	Gherkin		linguist/samples/Gherkin/resources.story
+missed	HCL		linguist/samples/HCL/main.workflow
+missed	INI		linguist/samples/INI/defaults.properties
+missed	INI		linguist/samples/INI/example1.container
+missed	INI		linguist/samples/INI/example2.container
+missed	INI		linguist/samples/INI/filenames/hosts
+missed	INI		linguist/samples/INI/ms.properties
+missed	JSON		linguist/samples/JSON/block-sync-counter8.ice
+missed	JSON		linguist/samples/JSON/filenames/.releaserc
+missed	JavaScript		linguist/samples/JavaScript/axios.es
+missed	JavaScript		linguist/samples/JavaScript/chart_composers.gs
+missed	JavaScript		linguist/samples/JavaScript/index.es
+missed	JavaScript		linguist/samples/JavaScript/itau.gs
+missed	Lua		linguist/samples/Lua/wsapi.fcgi
+missed	Markdown		linguist/samples/Markdown/sway.5.scd
+missed	OpenEdge ABL		linguist/samples/OpenEdge ABL/test-win.w
+missed	PHP		linguist/samples/PHP/prefix.fcgi
+missed	Perl		linguist/samples/Perl/example.cgi
+missed	Perl		linguist/samples/Perl/fetch_page.al
+missed	Perl		linguist/samples/Perl/getchar.al
+missed	Perl		linguist/samples/Perl/index.fcgi
+missed	Python		linguist/samples/Python/action.cgi
+missed	Python		linguist/samples/Python/backstage.fcgi
+missed	Python		linguist/samples/Python/filenames/DEPS
+missed	Ruby		linguist/samples/Ruby/jenkinsci.pluginspec
+missed	Ruby		linguist/samples/Ruby/mdata_server.fcgi
+missed	SQL		linguist/samples/SQL/AvailableInSearchSel.prc
+missed	SQL		linguist/samples/SQL/filial.tab
+missed	SQL		linguist/samples/SQL/object-update.udf
+missed	SQL		linguist/samples/SQL/suspendedtoday.viw
+missed	SQL		linguist/samples/SQL/videodb.ddl
+missed	SQL		linguist/samples/SQL/zipcodes.uk.mysql
+missed	Scheme		linguist/samples/Scheme/lambdastar.sls
+missed	Scheme		linguist/samples/Scheme/sboyer.sch
+missed	Shell		linguist/samples/Shell/build.command
+missed	Shell		linguist/samples/Shell/filenames/login
+missed	Shell		linguist/samples/Shell/filenames/profile
+missed	Shell		linguist/samples/Shell/php.fcgi
+missed	Shell		linguist/samples/Shell/settime.cgi
+missed	Shell		linguist/samples/Shell/valid-shebang.tool
+missed	Smalltalk		linguist/samples/Smalltalk/Dinner.st
+missed	Smalltalk		linguist/samples/Smalltalk/TestBasic.st
+missed	Smalltalk		linguist/samples/Smalltalk/baselineDependency.st
+missed	Smalltalk		linguist/samples/Smalltalk/categories.st
+missed	Smalltalk		linguist/samples/Smalltalk/renderSeasideExampleOn..st
+missed	Smalltalk		linguist/samples/Smalltalk/scriptWithPragma.st
+missed	Smalltalk		linguist/samples/Smalltalk/smallMethod.st
+missed	Smalltalk		linguist/samples/Smalltalk/testSimpleChainMatches.st
+missed	Standard ML		linguist/samples/Standard ML/Foo.sig
+missed	Standard ML		linguist/samples/Standard ML/RedBlackTree.fun
+missed	Standard ML		linguist/samples/Standard ML/main.fun
+missed	Tcl		linguist/samples/Tcl/stream-0.1.tm
+missed	Tcl		linguist/samples/Tcl/xdgbasedir-0.3.tm
+missed	TeX		linguist/samples/TeX/beispiel.toc
+missed	TeX		linguist/samples/TeX/perl.toc
+missed	Text		linguist/samples/Text/filenames/COPYING.regex
+missed	Text		linguist/samples/Text/filenames/LICENSE.mysql
+missed	Text		linguist/samples/Text/filenames/README.me
+missed	Text		linguist/samples/Text/filenames/README.mysql
+missed	Text		linguist/samples/Text/filenames/README.nss
+missed	Text		linguist/samples/Text/filenames/README.pc
+missed	Text		linguist/samples/Text/filenames/click.me
+missed	Text		linguist/samples/Text/filenames/delete.me
+missed	Text		linguist/samples/Text/filenames/keep.me
+missed	Text		linguist/samples/Text/filenames/package.mask
+missed	Text		linguist/samples/Text/filenames/package.use.mask
+missed	Text		linguist/samples/Text/filenames/package.use.stable.mask
+missed	Text		linguist/samples/Text/filenames/read.me
+missed	Text		linguist/samples/Text/filenames/readme.1st
+missed	Text		linguist/samples/Text/filenames/test.me
+missed	Text		linguist/samples/Text/filenames/use.mask
+missed	Text		linguist/samples/Text/filenames/use.stable.mask
+missed	Text		linguist/samples/Text/min-help.ncl
+missed	Text		linguist/samples/Text/rmMonAnnCycLLT-help.ncl
+missed	Text		linguist/samples/Text/tutor.no
+missed	Text		linguist/samples/Text/zonalAve-help.ncl
+missed	Unix Assembly		linguist/samples/Unix Assembly/hello.ms
+missed	VBA		linguist/samples/VBA/procedures.vba
+missed	Vim script		linguist/samples/Vim script/textobj-rubyblock.vba
+missed	Wolfram Language		linguist/samples/Wolfram Language/UnitTest.wlt
+missed	Wolfram Language		linguist/samples/Wolfram Language/WSTP.wlt
+missed	XML		linguist/samples/XML/01_top.ncl
+missed	XML		linguist/samples/XML/Case.workflow
+missed	XML		linguist/samples/XML/HITSP_C32.sch
+missed	XML		linguist/samples/XML/XmlIO.pluginspec
+missed	XML		linguist/samples/XML/battlescribe.gst
+missed	XML		linguist/samples/XML/main.ncl
+missed	XML		linguist/samples/XML/namespace-strict.sch
+missed	XML		linguist/samples/XML/oasis-table.sch
+missed	XML		linguist/samples/XML/receiver.ncl
+missed	XML		linguist/samples/XML/sample.csl
+missed	XML		linguist/samples/XML/switch-configuration-example.sw
+missed	XML		linguist/samples/XML/xhtml-struct-1.mod
+missed	YAML		linguist/samples/YAML/expected-floating-point-literal.mir
+missed	YAML		linguist/samples/YAML/filenames/.eslintrc
+missed	YAML		linguist/samples/YAML/filenames/.releaserc
+missed	YAML		linguist/samples/YAML/source.r-console.syntax
+missed	docker		pygments/tests/examplefiles/docker/docker.docker
+missed	kconfig		pygments/tests/examplefiles/kconfig/Config.in.cache
+missed	smalltalk		pygments/tests/examplefiles/smalltalk/Object.st
+missed	sml		pygments/tests/examplefiles/sml/intsyn.fun
+missed	sml		pygments/tests/examplefiles/sml/intsyn.sig
+missed	twig		pygments/tests/examplefiles/twig/twig_test
+unknown, taken for another	ARM Assembly	GNU Style Assembly	linguist/samples/ARM Assembly/irq_armv7m.s
+unknown, taken for another	ARM Assembly	GNU Style Assembly	linguist/samples/ARM Assembly/sleep.s
+unknown, taken for another	ARM Assembly	GNU Style Assembly	linguist/samples/ARM Assembly/startup_ARMCM4.s
+unknown, taken for another	ARM Assembly	GNU Style Assembly	linguist/samples/ARM Assembly/syntax_test.s
+unknown, taken for another	Adblock Filter List	Plain Text	linguist/samples/Adblock Filter List/Imperial Units Remover.txt
+unknown, taken for another	Adblock Filter List	Plain Text	linguist/samples/Adblock Filter List/abp-filters-anti-cv.txt
+unknown, taken for another	Adblock Filter List	Plain Text	linguist/samples/Adblock Filter List/anti-facebook.txt
+unknown, taken for another	Adblock Filter List	Plain Text	linguist/samples/Adblock Filter List/fake-news.txt
+unknown, taken for another	Adblock Filter List	Plain Text	linguist/samples/Adblock Filter List/test_rules.txt
+unknown, taken for another	AngelScript	ActionScript	linguist/samples/AngelScript/botmanager.as
+unknown, taken for another	AngelScript	ActionScript	linguist/samples/AngelScript/payload.as
+unknown, taken for another	Ant Build System	XML	linguist/samples/Ant Build System/filenames/ant.xml
+unknown, taken for another	Ant Build System	XML	linguist/samples/Ant Build System/filenames/build.xml
+unknown, taken for another	Antlers	HTML	linguist/samples/Antlers/index.antlers.html
+unknown, taken for another	Antlers	HTML	linguist/samples/Antlers/kitchensink.antlers.html
+unknown, taken for another	Antlers	HTML	linguist/samples/Antlers/layout.antlers.html
+unknown, taken for another	Antlers	PHP	linguist/samples/Antlers/kitchensink.antlers.php
+unknown, taken for another	Antlers	XML	linguist/samples/Antlers/sitemap.antlers.xml
+unknown, taken for another	B4X	VB6/VBA	linguist/samples/B4X/B4XMainPage.bas
+unknown, taken for another	B4X	VB6/VBA	linguist/samples/B4X/OAuth.bas.bas
+unknown, taken for another	B4X	VB6/VBA	linguist/samples/B4X/RequestsManager.bas
+unknown, taken for another	BASIC	VB6/VBA	linguist/samples/BASIC/GPIOGW.BAS
+unknown, taken for another	BASIC	VB6/VBA	linguist/samples/BASIC/P180.BAS
+unknown, taken for another	BASIC	VB6/VBA	linguist/samples/BASIC/mandelbrot.bas
+unknown, taken for another	BASIC	VB6/VBA	linguist/samples/BASIC/mugwump.bas
+unknown, taken for another	BASIC	VB6/VBA	linguist/samples/BASIC/spacesc.bas
+unknown, taken for another	BBC BASIC	VB6/VBA	linguist/samples/BBC BASIC/armtest.bas
+unknown, taken for another	BBC BASIC	VB6/VBA	linguist/samples/BBC BASIC/cube.bas
+unknown, taken for another	BBC BASIC	VB6/VBA	linguist/samples/BBC BASIC/fireworks.bas
+unknown, taken for another	BBC BASIC	VB6/VBA	linguist/samples/BBC BASIC/mode_test_2.bas
+unknown, taken for another	BBC BASIC	VB6/VBA	linguist/samples/BBC BASIC/syntax_test.bas
+unknown, taken for another	BBC BASIC	VB6/VBA	linguist/samples/BBC BASIC/vtest.bas
+unknown, taken for another	BlitzBasic	Bitbake	linguist/samples/BlitzBasic/HalfAndDouble.bb
+unknown, taken for another	BlitzBasic	Bitbake	linguist/samples/BlitzBasic/LList.bb
+unknown, taken for another	BlitzBasic	Bitbake	linguist/samples/BlitzBasic/PObj.bb
+unknown, taken for another	CIL	CIL (SELinux)	linguist/samples/CIL/certfile.cil
+unknown, taken for another	CIL	CIL (SELinux)	linguist/samples/CIL/guix-daemon.cil
+unknown, taken for another	Cairo Zero	Cairo	linguist/samples/Cairo Zero/casm.cairo
+unknown, taken for another	Cairo Zero	Cairo	linguist/samples/Cairo Zero/concat_arr.cairo
+unknown, taken for another	Cairo Zero	Cairo	linguist/samples/Cairo Zero/contract.cairo
+unknown, taken for another	Cairo Zero	Cairo	linguist/samples/Cairo Zero/safemath.cairo
+unknown, taken for another	Cairo Zero	Cairo	linguist/samples/Cairo Zero/sha256.cairo
+unknown, taken for another	Checksums	Plain Text	linguist/samples/Checksums/filenames/SHA256SUMS.txt
+unknown, taken for another	Cloud Firestore Security Rules	Snakemake	linguist/samples/Cloud Firestore Security Rules/filenames/firestore.rules
+unknown, taken for another	Cool	Common Lisp	linguist/samples/Cool/list.cl
+unknown, taken for another	Cool	Common Lisp	linguist/samples/Cool/sample.cl
+unknown, taken for another	Cue Sheet	CUE	linguist/samples/Cue Sheet/sample1.cue
+unknown, taken for another	Cue Sheet	CUE	linguist/samples/Cue Sheet/sample2.cue
+unknown, taken for another	DTrace	D	linguist/samples/DTrace/counts.d
+unknown, taken for another	DTrace	D	linguist/samples/DTrace/probes.d
+unknown, taken for another	DTrace	D	linguist/samples/DTrace/trace_futexes.d
+unknown, taken for another	DirectX 3D File	Alex	linguist/samples/DirectX 3D File/cube.x
+unknown, taken for another	E	Eiffel	linguist/samples/E/Extends.E
+unknown, taken for another	E	Eiffel	linguist/samples/E/Functions.E
+unknown, taken for another	E	Eiffel	linguist/samples/E/Guards.E
+unknown, taken for another	E	Eiffel	linguist/samples/E/IO.E
+unknown, taken for another	E	Eiffel	linguist/samples/E/Promises.E
+unknown, taken for another	E	Eiffel	linguist/samples/E/atomic-updates.E
+unknown, taken for another	E	Eiffel	linguist/samples/E/minChat.E
+unknown, taken for another	EJS	Perl	linguist/samples/EJS/modules.ejs.t
+unknown, taken for another	EasyCrypt	C	linguist/samples/EasyCrypt/Pedersen.ec
+unknown, taken for another	EasyCrypt	C	linguist/samples/EasyCrypt/SchnorrPK.ec
+unknown, taken for another	Ecmarkup	HTML	linguist/samples/Ecmarkup/spec.html
+unknown, taken for another	Euphoria	Eiffel	linguist/samples/Euphoria/debug.e
+unknown, taken for another	Euphoria	Eiffel	linguist/samples/Euphoria/dll.e
+unknown, taken for another	Euphoria	Eiffel	linguist/samples/Euphoria/math.e
+unknown, taken for another	Euphoria	Eiffel	linguist/samples/Euphoria/regex.e
+unknown, taken for another	Euphoria	Eiffel	linguist/samples/Euphoria/types.e
+unknown, taken for another	Euphoria	Elixir	linguist/samples/Euphoria/allsorts.ex
+unknown, taken for another	Euphoria	Elixir	linguist/samples/Euphoria/animal.ex
+unknown, taken for another	Euphoria	Elixir	linguist/samples/Euphoria/csort.ex
+unknown, taken for another	Euphoria	Elixir	linguist/samples/Euphoria/hash.ex
+unknown, taken for another	Euphoria	Elixir	linguist/samples/Euphoria/mydata.ex
+unknown, taken for another	FLUX	HLSL	linguist/samples/FLUX/gameserver.fx
+unknown, taken for another	FLUX	HLSL	linguist/samples/FLUX/imageserver.fx
+unknown, taken for another	FLUX	HLSL	linguist/samples/FLUX/mbittorrent.fx
+unknown, taken for another	FLUX	HLSL	linguist/samples/FLUX/test.fx
+unknown, taken for another	FPP	FORTRAN Modern	linguist/samples/FPP/CdhCore.fpp
+unknown, taken for another	FPP	FORTRAN Modern	linguist/samples/FPP/CmdDispatcher.fpp
+unknown, taken for another	FPP	FORTRAN Modern	linguist/samples/FPP/FileDownlink.fpp
+unknown, taken for another	FPP	FORTRAN Modern	linguist/samples/FPP/instances.fpp
+unknown, taken for another	FPP	FORTRAN Modern	linguist/samples/FPP/topology.fpp
+unknown, taken for another	Filebench WML	FORTRAN Legacy	linguist/samples/Filebench WML/copyfiles.f
+unknown, taken for another	Filterscript	F#	linguist/samples/Filterscript/colormatrix.fs
+unknown, taken for another	Filterscript	F#	linguist/samples/Filterscript/fs_kernel.fs
+unknown, taken for another	Fluent	FreeMarker	linguist/samples/Fluent/call_expressions.ftl
+unknown, taken for another	Fluent	FreeMarker	linguist/samples/Fluent/callee_expressions.ftl
+unknown, taken for another	Fluent	FreeMarker	linguist/samples/Fluent/gecko_strings.ftl
+unknown, taken for another	Fluent	FreeMarker	linguist/samples/Fluent/select_indent.ftl
+unknown, taken for another	Fluent	FreeMarker	linguist/samples/Fluent/simple.ftl
+unknown, taken for another	Formatted	F#	linguist/samples/Formatted/NiAlH_jea.eam.fs
+unknown, taken for another	Formatted	FORTRAN Legacy	linguist/samples/Formatted/long_seq.for
+unknown, taken for another	Formatted	FORTRAN Legacy	linguist/samples/Formatted/wksst8110.for
+unknown, taken for another	FreeBASIC	VB6/VBA	linguist/samples/FreeBASIC/array_clearobj.bas
+unknown, taken for another	FreeBASIC	VB6/VBA	linguist/samples/FreeBASIC/ir.bas
+unknown, taken for another	FreeBASIC	VB6/VBA	linguist/samples/FreeBASIC/makescript.bas
+unknown, taken for another	Frege	Forth	linguist/samples/Frege/CommandLineClock.fr
+unknown, taken for another	Frege	Forth	linguist/samples/Frege/Concurrent.fr
+unknown, taken for another	Frege	Forth	linguist/samples/Frege/Sudoku.fr
+unknown, taken for another	Frege	Forth	linguist/samples/Frege/SwingExamples.fr
+unknown, taken for another	Fstar	F*	linguist/samples/Fstar/FStar.DependentMap.fsti
+unknown, taken for another	Fstar	F*	linguist/samples/Fstar/Hacl.HKDF.fst
+unknown, taken for another	Fstar	F*	linguist/samples/Fstar/Hacl.Spec.Bignum.Fmul.fst
+unknown, taken for another	GAP	GDScript	linguist/samples/GAP/Magic.gd
+unknown, taken for another	GAP	GDScript	linguist/samples/GAP/example.gd
+unknown, taken for another	GAP	GDScript	linguist/samples/GAP/vspc.gd
+unknown, taken for another	GCC Machine Description	Markdown	linguist/samples/GCC Machine Description/pdp10.md
+unknown, taken for another	Gemfile.lock	Ruby	linguist/samples/Gemfile.lock/filenames/Gemfile.lock
+unknown, taken for another	Gerber Image	Glimmer TS	linguist/samples/Gerber Image/FelinaePurr-F.Mask.gts
+unknown, taken for another	Gerber Image	Gml	linguist/samples/Gerber Image/AGV_GPIO.gml
+unknown, taken for another	Gradle	Groovy	linguist/samples/Gradle/build.gradle
+unknown, taken for another	Gradle	Groovy	linguist/samples/Gradle/builder.gradle
+unknown, taken for another	Gradle Kotlin DSL	Kotlin	linguist/samples/Gradle Kotlin DSL/build.gradle.kts
+unknown, taken for another	Graph Modeling Language	Gml	linguist/samples/Graph Modeling Language/sample.gml
+unknown, taken for another	Graph Modeling Language	Gml	linguist/samples/Graph Modeling Language/sample2.gml
+unknown, taken for another	Graph Modeling Language	Gml	linguist/samples/Graph Modeling Language/sample3.gml
+unknown, taken for another	HAProxy	Forge Config	linguist/samples/HAProxy/haproxy.cfg
+unknown, taken for another	HAProxy	Forge Config	linguist/samples/HAProxy/haproxy2.cfg
+unknown, taken for another	HAProxy	Forge Config	linguist/samples/HAProxy/haproxy3.cfg
+unknown, taken for another	HAProxy	Forge Config	linguist/samples/HAProxy/haproxy4.cfg
+unknown, taken for another	HLASM	Assembly	linguist/samples/HLASM/APFCHECK.asm
+unknown, taken for another	HLASM	Assembly	linguist/samples/HLASM/COBDATFT.asm
+unknown, taken for another	HLASM	Assembly	linguist/samples/HLASM/mxetmrxr.asm
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/Assert.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/AssertRecipe.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/Controller.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/DBResultRecipe.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/Documentation.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/FakeDB.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/GetAndPostRecipe.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/GetController.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/HomeController.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/MySecureRequest.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/Nav.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/NonStrictFile.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/Recipe.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/RecipeWithDemo.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/Request.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/StandardPage.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/StrictFile.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/UnescapedString.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/UnescapedStringRecipe.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/UserID.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/UserIDRecipe.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/UsingUserID.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/error.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/funs.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/index.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/phpfile.hh
+unknown, taken for another	Hack	C++ Header	linguist/samples/Hack/startup.hh
+unknown, taken for another	Hack	PHP	linguist/samples/Hack/funs.php
+unknown, taken for another	Hare	Headache	linguist/samples/Hare/contains.ha
+unknown, taken for another	Hare	Headache	linguist/samples/Hare/iter.ha
+unknown, taken for another	Hare	Headache	linguist/samples/Hare/types.ha
+unknown, taken for another	HiveQL	Q	linguist/samples/HiveQL/mi.q
+unknown, taken for another	Hosts File	Plain Text	linguist/samples/Hosts File/filenames/hosts.txt
+unknown, taken for another	Indent Profile	Prolog	linguist/samples/Indent Profile/filenames/.indent.pro
+unknown, taken for another	JSON with Comments	JSON	linguist/samples/JSON with Comments/filenames/.eslintrc.json
+unknown, taken for another	JSON with Comments	JSON	linguist/samples/JSON with Comments/filenames/.oxlintrc.json
+unknown, taken for another	JSON with Comments	JSON	linguist/samples/JSON with Comments/filenames/devcontainer.json
+unknown, taken for another	JSON with Comments	JSON	linguist/samples/JSON with Comments/filenames/jsconfig.json
+unknown, taken for another	JSON with Comments	JSON	linguist/samples/JSON with Comments/filenames/language-configuration.json
+unknown, taken for another	JSON with Comments	JSON	linguist/samples/JSON with Comments/filenames/tsconfig.json
+unknown, taken for another	JSON with Comments	JSON	linguist/samples/JSON with Comments/filenames/tslint.json
+unknown, taken for another	JSON with Comments	JSON	linguist/samples/JSON with Comments/jest.tsconfig.json
+unknown, taken for another	JSONiq	jq	linguist/samples/JSONiq/detail.jq
+unknown, taken for another	JSONiq	jq	linguist/samples/JSONiq/query.jq
+unknown, taken for another	JavaScript+ERB	Ruby HTML	linguist/samples/JavaScript+ERB/create.js.erb
+unknown, taken for another	KCL	K	linguist/samples/KCL/complex.k
+unknown, taken for another	KCL	K	linguist/samples/KCL/simple.k
+unknown, taken for another	KFramework	K	linguist/samples/KFramework/sample1.k
+unknown, taken for another	KFramework	K	linguist/samples/KFramework/sample2.k
+unknown, taken for another	Limbo	MATLAB	linguist/samples/Limbo/lock.m
+unknown, taken for another	Literate CoffeeScript	Markdown	linguist/samples/Literate CoffeeScript/pixi.coffee.md
+unknown, taken for another	Logos	Alex	linguist/samples/Logos/NCHax.x
+unknown, taken for another	Logos	Alex	linguist/samples/Logos/NoCarrier.x
+unknown, taken for another	Logos	Alex	linguist/samples/Logos/Tweak.x
+unknown, taken for another	Logos	Alex	linguist/samples/Logos/string1.x
+unknown, taken for another	LoomScript	LiveScript	linguist/samples/LoomScript/HelloWorld.ls
+unknown, taken for another	LoomScript	LiveScript	linguist/samples/LoomScript/SyntaxExercise.ls
+unknown, taken for another	M	MATLAB	linguist/samples/M/Comment.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/GMRGPNB0.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/MDB.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/PRCAAPR.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/PXAI.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/WVBRNOT.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/ZDIOUT1.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/_zewdAPI.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/_zewdDemo.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/arrays.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/base64.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/digest.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/dynamicscoping.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/fibonacci.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/forloop.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/functions.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/helloworld.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/ifelse.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/indirectfunctions.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/md5.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/mileage.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/mumtris.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/nesting.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/pcre.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/pcreexamples.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/postconditional.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/primes.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/url.m
+unknown, taken for another	M	MATLAB	linguist/samples/M/zmwire.m
+unknown, taken for another	MUF	MATLAB	linguist/samples/MUF/39.m
+unknown, taken for another	Maven POM	XML	linguist/samples/Maven POM/filenames/pom.xml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/chrome.yaml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/cursor.yaml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/mainmenu.yaml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/metrics.yaml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/metrics.yml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/mod.yaml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/notifications.yaml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/rules.yaml
+unknown, taken for another	MiniYAML	YAML	linguist/samples/MiniYAML/tileset.yaml
+unknown, taken for another	Moocode	Mercury	linguist/samples/Moocode/hello.moo
+unknown, taken for another	Moocode	Mercury	linguist/samples/Moocode/moocode_toolkit.moo
+unknown, taken for another	Moocode	Mercury	linguist/samples/Moocode/toy.moo
+unknown, taken for another	Motoko	Modelica	linguist/samples/Motoko/erc20.mo
+unknown, taken for another	Motoko	Modelica	linguist/samples/Motoko/queue.mo
+unknown, taken for another	Motorola 68K Assembly	Assembly	linguist/samples/Motorola 68K Assembly/bls_routines.inc
+unknown, taken for another	Motorola 68K Assembly	Assembly	linguist/samples/Motorola 68K Assembly/rom_testbench.asm
+unknown, taken for another	Motorola 68K Assembly	GNU Style Assembly	linguist/samples/Motorola 68K Assembly/cpu.s
+unknown, taken for another	Motorola 68K Assembly	GNU Style Assembly	linguist/samples/Motorola 68K Assembly/system.s
+unknown, taken for another	Motorola 68K Assembly	SWIG	linguist/samples/Motorola 68K Assembly/iff_ilbm.i
+unknown, taken for another	NASL	Pascal	linguist/samples/NASL/smtp_func.inc
+unknown, taken for another	NASL	Pascal	linguist/samples/NASL/tftp_func.inc
+unknown, taken for another	NetLinx+ERB	Ruby HTML	linguist/samples/NetLinx+ERB/sample.axi.erb
+unknown, taken for another	NetLinx+ERB	Ruby HTML	linguist/samples/NetLinx+ERB/sample.axs.erb
+unknown, taken for another	NewLisp	Common Lisp	linguist/samples/NewLisp/irc.lsp
+unknown, taken for another	NewLisp	Common Lisp	linguist/samples/NewLisp/log-to-database.lisp
+unknown, taken for another	Nu	Nushell	linguist/samples/Nu/RandomApp.nu
+unknown, taken for another	OASv2-json	JSON	linguist/samples/OASv2-json/pixi.json
+unknown, taken for another	OASv2-yaml	YAML	linguist/samples/OASv2-yaml/sample.yaml
+unknown, taken for another	OASv2-yaml	YAML	linguist/samples/OASv2-yaml/sample.yml
+unknown, taken for another	OASv3-json	JSON	linguist/samples/OASv3-json/ghes-3.4.json
+unknown, taken for another	OASv3-yaml	YAML	linguist/samples/OASv3-yaml/ghes-3.4.yaml
+unknown, taken for another	OASv3-yaml	YAML	linguist/samples/OASv3-yaml/ghes-3.4.yml
+unknown, taken for another	Object Data Instance Notation	Odin	linguist/samples/Object Data Instance Notation/openehr_ehr_1.0.3.bmm.odin
+unknown, taken for another	ObjectScript	VB6/VBA	linguist/samples/ObjectScript/Sample.Person.cls
+unknown, taken for another	OpenStep Property List	XML	linguist/samples/OpenStep Property List/TypewriterInfo.plist
+unknown, taken for another	PLSQL	SQL	linguist/samples/PLSQL/myobject.sql
+unknown, taken for another	PLSQL	SQL	linguist/samples/PLSQL/who_called_me.sql
+unknown, taken for another	PLpgSQL	SQL	linguist/samples/PLpgSQL/pg_cron.sql
+unknown, taken for another	PLpgSQL	SQL	linguist/samples/PLpgSQL/plpgsql_lint-8.4.sql
+unknown, taken for another	PLpgSQL	SQL	linguist/samples/PLpgSQL/plpgsql_lint-9.0.sql
+unknown, taken for another	PLpgSQL	SQL	linguist/samples/PLpgSQL/plpgsql_lint-9.1.sql
+unknown, taken for another	PLpgSQL	SQL	linguist/samples/PLpgSQL/plpgsql_lint-9.2.sql
+unknown, taken for another	PLpgSQL	SQL	linguist/samples/PLpgSQL/plpgsql_lint-9.3.sql
+unknown, taken for another	PLpgSQL	SQL	linguist/samples/PLpgSQL/procedures.sql
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/bglass.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/building.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/chair.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/cloth.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/sky.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/table.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/table_cloth.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/table_stuff.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/terrain.inc
+unknown, taken for another	POV-Ray SDL	C Header	linguist/samples/POV-Ray SDL/water.inc
+unknown, taken for another	Pawn	C Header	linguist/samples/Pawn/Check.inc
+unknown, taken for another	Pawn	C Header	linguist/samples/Pawn/fixed.inc
+unknown, taken for another	Pawn	C Header	linguist/samples/Pawn/fixes.inc
+unknown, taken for another	Pawn	C Header	linguist/samples/Pawn/mfile.inc
+unknown, taken for another	Pawn	C Header	linguist/samples/Pawn/y_testing.inc
+unknown, taken for another	Pickle	Pkl	linguist/samples/Pickle/data.pkl
+unknown, taken for another	Pickle	Pkl	linguist/samples/Pickle/neural-network-ce-l2reg-784-10-30.pkl
+unknown, taken for another	Pickle	Pkl	linguist/samples/Pickle/random.pkl
+unknown, taken for another	Pickle	Pkl	linguist/samples/Pickle/save.pkl
+unknown, taken for another	PicoLisp	Lex	linguist/samples/PicoLisp/simul.l
+unknown, taken for another	Pip Requirements	Plain Text	linguist/samples/Pip Requirements/filenames/dev-requirements.txt
+unknown, taken for another	Pip Requirements	Plain Text	linguist/samples/Pip Requirements/filenames/requirements-dev.txt
+unknown, taken for another	Pip Requirements	Plain Text	linguist/samples/Pip Requirements/filenames/requirements.lock.txt
+unknown, taken for another	Pip Requirements	Plain Text	linguist/samples/Pip Requirements/filenames/requirements.txt
+unknown, taken for another	QuickBASIC	VB6/VBA	linguist/samples/QuickBASIC/FGETRT.BAS
+unknown, taken for another	QuickBASIC	VB6/VBA	linguist/samples/QuickBASIC/VGAFont.bas
+unknown, taken for another	QuickBASIC	VB6/VBA	linguist/samples/QuickBASIC/VLONG.BAS
+unknown, taken for another	QuickBASIC	VB6/VBA	linguist/samples/QuickBASIC/sponge4.bas
+unknown, taken for another	RPC	Alex	linguist/samples/RPC/rpc.x
+unknown, taken for another	RPC	Alex	linguist/samples/RPC/rusers.x
+unknown, taken for another	RPC	Alex	linguist/samples/RPC/yp.x
+unknown, taken for another	Rebol	R	linguist/samples/Rebol/GCP-datatypes.r
+unknown, taken for another	Rebol	R	linguist/samples/Rebol/booters.r
+unknown, taken for another	Record Jar	Plain Text	linguist/samples/Record Jar/filenames/language-subtag-registry.txt
+unknown, taken for another	Red	Redscript	linguist/samples/Red/example.reds
+unknown, taken for another	RenderScript	Rust	linguist/samples/RenderScript/convolve3x3.rs
+unknown, taken for another	Rez	R	linguist/samples/Rez/Rezilla_DITL.r
+unknown, taken for another	Rez	R	linguist/samples/Rez/dialog.r
+unknown, taken for another	Rez	R	linguist/samples/Rez/gui_mac.r
+unknown, taken for another	Robots Exclusion Rules	Plain Text	linguist/samples/Robots Exclusion Rules/filenames/robots.txt
+unknown, taken for another	Roff	Lex	linguist/samples/Roff/create_view.l
+unknown, taken for another	SQLPL	SQL	linguist/samples/SQLPL/check_reorg.sql
+unknown, taken for another	SQLPL	SQL	linguist/samples/SQLPL/runstats.sql
+unknown, taken for another	SQLPL	SQL	linguist/samples/SQLPL/sleep.sql
+unknown, taken for another	SQLPL	SQL	linguist/samples/SQLPL/trigger.sql
+unknown, taken for another	STAR	Starlark	linguist/samples/STAR/schedule.star
+unknown, taken for another	STAR	Starlark	linguist/samples/STAR/schedule_pipeline.star
+unknown, taken for another	STAR	Starlark	linguist/samples/STAR/symop.star
+unknown, taken for another	Silverstripe Templates	Scheme	linguist/samples/Silverstripe Templates/CheckboxSetField.ss
+unknown, taken for another	Silverstripe Templates	Scheme	linguist/samples/Silverstripe Templates/page.ss
+unknown, taken for another	Smarty	Pan	linguist/samples/Smarty/header.tpl
+unknown, taken for another	Smarty	Pan	linguist/samples/Smarty/index.tpl
+unknown, taken for another	SourcePawn	C Header	linguist/samples/SourcePawn/bhopstats.inc
+unknown, taken for another	SourcePawn	C Header	linguist/samples/SourcePawn/shavit.inc
+unknown, taken for another	SubRip Text	SRecode Template	linguist/samples/SubRip Text/Adding.NCL.Language.S01E01.1080p.BluRay.x264.srt
+unknown, taken for another	SugarSS	PostCSS	linguist/samples/SugarSS/sample.sss
+unknown, taken for another	SuperCollider	Scala	linguist/samples/SuperCollider/WarpPreset.sc
+unknown, taken for another	SuperCollider	Scala	linguist/samples/SuperCollider/WarpTate.sc
+unknown, taken for another	SuperCollider	Scala	linguist/samples/SuperCollider/WarpTrack.sc
+unknown, taken for another	SuperCollider	Scala	linguist/samples/SuperCollider/WarpUtil.sc
+unknown, taken for another	TI Program	Plain Text	linguist/samples/TI Program/srcalpha.8xp.txt
+unknown, taken for another	TI Program	Plain Text	linguist/samples/TI Program/srcfunc.8xp.txt
+unknown, taken for another	TI Program	Plain Text	linguist/samples/TI Program/srcgui.8xp.txt
+unknown, taken for another	TI Program	Plain Text	linguist/samples/TI Program/srcsort.8xp.txt
+unknown, taken for another	TSQL	SQL	linguist/samples/TSQL/cursor.sql
+unknown, taken for another	TSQL	SQL	linguist/samples/TSQL/logical.sql
+unknown, taken for another	TSQL	SQL	linguist/samples/TSQL/storedprocedure.sql
+unknown, taken for another	TSQL	SQL	linguist/samples/TSQL/uniqueidentifier.sql
+unknown, taken for another	Terra	Perl	linguist/samples/Terra/arith.t
+unknown, taken for another	Terra	Perl	linguist/samples/Terra/arrayt.t
+unknown, taken for another	Terra	Perl	linguist/samples/Terra/benchmark_nbody.t
+unknown, taken for another	Tree-sitter Query	Scheme	linguist/samples/Tree-sitter Query/asm_highlights.scm
+unknown, taken for another	Tree-sitter Query	Scheme	linguist/samples/Tree-sitter Query/asm_injections.scm
+unknown, taken for another	Tree-sitter Query	Scheme	linguist/samples/Tree-sitter Query/basic.scm
+unknown, taken for another	Tree-sitter Query	Scheme	linguist/samples/Tree-sitter Query/func_highlights.scm
+unknown, taken for another	Tree-sitter Query	Scheme	linguist/samples/Tree-sitter Query/highlights.scm
+unknown, taken for another	Tree-sitter Query	Scheme	linguist/samples/Tree-sitter Query/injections.scm
+unknown, taken for another	Tree-sitter Query	Scheme	linguist/samples/Tree-sitter Query/tags.scm
+unknown, taken for another	Tree-sitter Query	Scheme	linguist/samples/Tree-sitter Query/tlaplus_highlights.scm
+unknown, taken for another	Turing	Perl	linguist/samples/Turing/simplegame.t
+unknown, taken for another	Turing	Perl	linguist/samples/Turing/turing.t
+unknown, taken for another	Turing	Raku	linguist/samples/Turing/BlockTower.t
+unknown, taken for another	Turing	Raku	linguist/samples/Turing/start.t
+unknown, taken for another	Vim Help File	Plain Text	linguist/samples/Vim Help File/modeline.txt
+unknown, taken for another	Vim9 Script	Vim Script	linguist/samples/Vim9 Script/advanced.vim
+unknown, taken for another	Vim9 Script	Vim Script	linguist/samples/Vim9 Script/basic.vim
+unknown, taken for another	Vim9 Script	Vim Script	linguist/samples/Vim9 Script/copilot-chat.vim
+unknown, taken for another	Vyper	Menhir	linguist/samples/Vyper/ERC20.vy
+unknown, taken for another	Vyper	Menhir	linguist/samples/Vyper/ERC721.vy
+unknown, taken for another	Vyper	Menhir	linguist/samples/Vyper/ballot.vy
+unknown, taken for another	Vyper	Menhir	linguist/samples/Vyper/crowdfund.vy
+unknown, taken for another	Vyper	Menhir	linguist/samples/Vyper/name_registry.vy
+unknown, taken for another	Win32 Message File	Monkey C	linguist/samples/Win32 Message File/logmess.mc
+unknown, taken for another	X PixMap	Perl	linguist/samples/X PixMap/cc-public_domain_mark_white.pm
+unknown, taken for another	Xmake	Lua	linguist/samples/Xmake/filenames/xmake.lua
+unknown, taken for another	ahk	AutoHotKey	pygments/tests/examplefiles/ahk/demo.ahk
+unknown, taken for another	arduino	Arduino C++	pygments/tests/examplefiles/arduino/Blink.ino
+unknown, taken for another	as3	ActionScript	pygments/tests/examplefiles/as3/as3_test.as
+unknown, taken for another	as3	ActionScript	pygments/tests/examplefiles/as3/as3_test2.as
+unknown, taken for another	as3	ActionScript	pygments/tests/examplefiles/as3/as3_test3.as
+unknown, taken for another	aspx-cs	ASP.NET	pygments/tests/examplefiles/aspx-cs/aspx-cs_example.aspx
+unknown, taken for another	aspx-vb	ASP.NET	pygments/tests/examplefiles/aspx-vb/example2.aspx
+unknown, taken for another	bat	Batch	pygments/tests/examplefiles/bat/example.bat
+unknown, taken for another	bdd	Gherkin (Cucumber)	pygments/tests/examplefiles/bdd/example.feature
+unknown, taken for another	blitzbasic	Bitbake	pygments/tests/examplefiles/blitzbasic/test.bb
+unknown, taken for another	ca65	GNU Style Assembly	pygments/tests/examplefiles/ca65/ca65_example.s
+unknown, taken for another	cbmbas	VB6/VBA	pygments/tests/examplefiles/cbmbas/cbmbas_example.bas
+unknown, taken for another	cfc	ColdFusion CFScript	pygments/tests/examplefiles/cfc/exampleScript.cfc
+unknown, taken for another	cfc	ColdFusion CFScript	pygments/tests/examplefiles/cfc/exampleTag.cfc
+unknown, taken for another	cfm	ColdFusion	pygments/tests/examplefiles/cfm/demo.cfm
+unknown, taken for another	cheetah	Go HTML	pygments/tests/examplefiles/cheetah/cheetah_example.tmpl
+unknown, taken for another	cplint	Prolog	pygments/tests/examplefiles/cplint/bag_game_mpe.pl
+unknown, taken for another	cplint	Prolog	pygments/tests/examplefiles/cplint/coin.pl
+unknown, taken for another	cplint	Prolog	pygments/tests/examplefiles/cplint/dt_umbrella.pl
+unknown, taken for another	cplint	Prolog	pygments/tests/examplefiles/cplint/gaussian_mixture.pl
+unknown, taken for another	cplint	Prolog	pygments/tests/examplefiles/cplint/indian_gpadc.pl
+unknown, taken for another	css+mozpreproc	CSS	pygments/tests/examplefiles/css+mozpreproc/demo.css.in
+unknown, taken for another	cucumber	Gherkin (Cucumber)	pygments/tests/examplefiles/cucumber/example.feature
+unknown, taken for another	eC	C	linguist/samples/eC/Designer.ec
+unknown, taken for another	eC	C	linguist/samples/eC/List.ec
+unknown, taken for another	easytrieve	HICAD	pygments/tests/examplefiles/easytrieve/example.mac
+unknown, taken for another	ec	C	pygments/tests/examplefiles/ec/test.ec
+unknown, taken for another	emacs	Emacs Lisp	pygments/tests/examplefiles/emacs/subr.el
+unknown, taken for another	fstar	F*	pygments/tests/examplefiles/fstar/example.fst
+unknown, taken for another	gap	GDScript	pygments/tests/examplefiles/gap/example.gd
+unknown, taken for another	html+handlebars	Handlebars	pygments/tests/examplefiles/html+handlebars/demo.hbs
+unknown, taken for another	html+handlebars	Handlebars	pygments/tests/examplefiles/html+handlebars/ember.handlebars
+unknown, taken for another	html+php	PHP	pygments/tests/examplefiles/html+php/html+php_faulty.phtml
+unknown, taken for another	hx	Haxe	pygments/tests/examplefiles/hx/OrderedMap.hx
+unknown, taken for another	hx	Haxe	pygments/tests/examplefiles/hx/example.hx
+unknown, taken for another	javascript+mozpreproc	JavaScript	pygments/tests/examplefiles/javascript+mozpreproc/demo.js.in
+unknown, taken for another	js	JavaScript	pygments/tests/examplefiles/js/BOM.js
+unknown, taken for another	js	JavaScript	pygments/tests/examplefiles/js/evil_regex.js
+unknown, taken for another	js	JavaScript	pygments/tests/examplefiles/js/general.js
+unknown, taken for another	js	JavaScript	pygments/tests/examplefiles/js/regex.js
+unknown, taken for another	js	JavaScript	pygments/tests/examplefiles/js/unicode.js
+unknown, taken for another	lean4	Lean	pygments/tests/examplefiles/lean4/Test.lean
+unknown, taken for another	lilypond	Happy	pygments/tests/examplefiles/lilypond/example.ly
+unknown, taken for another	luau	Lua	pygments/tests/examplefiles/luau/Guard.luau
+unknown, taken for another	luau	Lua	pygments/tests/examplefiles/luau/createSignal.luau
+unknown, taken for another	luau	Lua	pygments/tests/examplefiles/luau/extraTests.luau
+unknown, taken for another	matlabsession	Plain Text	pygments/tests/examplefiles/matlabsession/matlabsession_sample.txt
+unknown, taken for another	maxima	HICAD	pygments/tests/examplefiles/maxima/foo.mac
+unknown, taken for another	md	Markdown	pygments/tests/examplefiles/md/example.md
+unknown, taken for another	modula2	Module-Definition	pygments/tests/examplefiles/modula2/modula2_test_cases.def
+unknown, taken for another	monte	Wolfram	pygments/tests/examplefiles/monte/test.mt
+unknown, taken for another	moocode	Mercury	pygments/tests/examplefiles/moocode/example.moo
+unknown, taken for another	moocode	Mercury	pygments/tests/examplefiles/moocode/test.moo
+unknown, taken for another	moon	MoonScript	pygments/tests/examplefiles/moon/example.moon
+unknown, taken for another	mosel	Modelica	pygments/tests/examplefiles/mosel/test.mos
+unknown, taken for another	newlisp	Common Lisp	pygments/tests/examplefiles/newlisp/irc.lsp
+unknown, taken for another	newlisp	Common Lisp	pygments/tests/examplefiles/newlisp/markdown.lsp
+unknown, taken for another	newlisp	Common Lisp	pygments/tests/examplefiles/newlisp/reversi.lsp
+unknown, taken for another	parasail	PSL Assertion	pygments/tests/examplefiles/parasail/test.psl
+unknown, taken for another	pawn	OpenEdge ABL	pygments/tests/examplefiles/pawn/pawn_example.p
+unknown, taken for another	postgresql	Plain Text	pygments/tests/examplefiles/postgresql/postgresql_test.txt
+unknown, taken for another	pot	PO File	pygments/tests/examplefiles/pot/de.MoinMoin.po
+unknown, taken for another	protobuf	Protocol Buffers	pygments/tests/examplefiles/protobuf/addressbook.proto
+unknown, taken for another	psql	Plain Text	pygments/tests/examplefiles/psql/psql_session.txt
+unknown, taken for another	qbasic	VB6/VBA	pygments/tests/examplefiles/qbasic/qbasic_example.bas
+unknown, taken for another	rb	Ruby	pygments/tests/examplefiles/rb/condensed_ruby.rb
+unknown, taken for another	rb	Ruby	pygments/tests/examplefiles/rb/example.rb
+unknown, taken for another	rb	Ruby	pygments/tests/examplefiles/rb/fucked_up.rb
+unknown, taken for another	rb	Ruby	pygments/tests/examplefiles/rb/hash_syntax.rb
+unknown, taken for another	rb	Ruby	pygments/tests/examplefiles/rb/multiline_regexes.rb
+unknown, taken for another	rb	Ruby	pygments/tests/examplefiles/rb/pleac.in.rb
+unknown, taken for another	rb	Ruby	pygments/tests/examplefiles/rb/ruby_func_def.rb
+unknown, taken for another	rb	Ruby	pygments/tests/examplefiles/rb/test.rb
+unknown, taken for another	rd	TeX	pygments/tests/examplefiles/rd/example.Rd
+unknown, taken for another	red	Redscript	pygments/tests/examplefiles/red/example.reds
+unknown, taken for another	rhtml	Ruby HTML	pygments/tests/examplefiles/rhtml/example.rhtml
+unknown, taken for another	rhtml	Ruby HTML	pygments/tests/examplefiles/rhtml/test.rhtml
+unknown, taken for another	rst	ReStructuredText	pygments/tests/examplefiles/rst/functional.rst
+unknown, taken for another	rst	ReStructuredText	pygments/tests/examplefiles/rst/jinjadesignerdoc.rst
+unknown, taken for another	silver	SIL	pygments/tests/examplefiles/silver/test.sil
+unknown, taken for another	smarty	Pan	pygments/tests/examplefiles/smarty/smarty_example.tpl
+unknown, taken for another	spec	RPM Specfile	pygments/tests/examplefiles/spec/phpMyAdmin.spec
+unknown, taken for another	sql+jinja	SQL	pygments/tests/examplefiles/sql+jinja/example.sql
+unknown, taken for another	tads3	Raku	pygments/tests/examplefiles/tads3/tads3_example.t
+unknown, taken for another	text	Plain Text	pygments/tests/examplefiles/text/mysql.txt
+unknown, taken for another	tls	Plain Text	pygments/tests/examplefiles/tls/example.txt
+unknown, taken for another	trac-wiki	Plain Text	pygments/tests/examplefiles/trac-wiki/moin_SyntaxReference.txt
+unknown, taken for another	ts	TypeScript	pygments/tests/examplefiles/ts/typescript_example.ts
+unknown, taken for another	tsql	SQL	pygments/tests/examplefiles/tsql/tsql_example.sql
+unknown, taken for another	ucode	Unreal Script	linguist/samples/ucode/commands.uc
+unknown, taken for another	ucode	Unreal Script	linguist/samples/ucode/ddns.uc
+unknown, taken for another	ucode	Unreal Script	linguist/samples/ucode/sys.uc
+unknown, taken for another	urbiscript	Unison	pygments/tests/examplefiles/urbiscript/example.u
+unknown, taken for another	visualprolog	Prolog	pygments/tests/examplefiles/visualprolog/hanoi.pro
+unknown, taken for another	visualprolog	Prolog	pygments/tests/examplefiles/visualprolog/test.pro
+unknown, taken for another	vyper	Menhir	pygments/tests/examplefiles/vyper/test.vy
+unknown, taken for another	wat	WebAssembly	pygments/tests/examplefiles/wat/fib.wat
+unknown, taken for another	xslt	XSL	pygments/tests/examplefiles/xslt/test.xsl
+unknown, taken for another	xul+mozpreproc	XML	pygments/tests/examplefiles/xul+mozpreproc/demo.xul.in
+wrong	Assembly	C Header	linguist/samples/Assembly/fp_sqr32_160_comba.inc
+wrong	Assembly	GNU Style Assembly	linguist/samples/Assembly/sectorc.s
+wrong	Assembly	SWIG	linguist/samples/Assembly/3D_PRG.I
+wrong	Assembly	SWIG	linguist/samples/Assembly/A8514.i
+wrong	BitBake	C Header	linguist/samples/BitBake/tclibc-newlib.inc
+wrong	C++	Arduino C++	linguist/samples/C++/hello.ino
+wrong	C++	Arduino C++	linguist/samples/C++/octave_changer.ino
+wrong	Clojure	Bitbake	linguist/samples/Clojure/validate-and-format.bb
+wrong	EdgeQL	EdgeDB Schema Definition	linguist/samples/EdgeQL/default.esdl
+wrong	Go Template	Pan	linguist/samples/Go Template/base.tpl
+wrong	HLSL	ShaderLab	linguist/samples/HLSL/bloom.cginc
+wrong	INI	Forge Config	linguist/samples/INI/ms.cfg
+wrong	INI	VB6/VBA	linguist/samples/INI/metrics.frm
+wrong	JSON	Tact	linguist/samples/JSON/landing.tact
+wrong	JavaScript	GLSL	linguist/samples/JavaScript/intro.js.frag
+wrong	JavaScript	GLSL	linguist/samples/JavaScript/outro.js.frag
+wrong	Lex	Alex	linguist/samples/Lex/filenames/Lexer.x
+wrong	M4	Monkey C	linguist/samples/M4/sendmail.mc
+wrong	M4Sugar	M4	linguist/samples/M4Sugar/ax_ruby_devel.m4
+wrong	M4Sugar	M4	linguist/samples/M4Sugar/list.m4
+wrong	Makefile	D	linguist/samples/Makefile/foo.o.d
+wrong	Objective-C	Wolfram	linguist/samples/Objective-C/cocoa_monitor.m
+wrong	Pascal	C Header	linguist/samples/Pascal/GraphicConfiguration.inc
+wrong	Prolog	Gnuplot	linguist/samples/Prolog/plunit_test_example.plt
+wrong	Prolog	Perl	linguist/samples/Prolog/turing.pl
+wrong	R	TeX	linguist/samples/R/import.Rd
+wrong	R	TeX	linguist/samples/R/scholar.Rd
+wrong	Raku	Perl	linguist/samples/Raku/Bailador.pm
+wrong	Raku	Perl	linguist/samples/Raku/ContainsUnicode.pm
+wrong	Raku	Perl	linguist/samples/Raku/Exception.pm
+wrong	Raku	Perl	linguist/samples/Raku/htmlify.pl
+wrong	Raku	Perl	linguist/samples/Raku/man-or-boy.t
+wrong	SQL	C Header	linguist/samples/SQL/hostcache_set_state.inc
+wrong	Scala	Shell	linguist/samples/Scala/99-bottles-of-beer
+wrong	Scala	Shell	linguist/samples/Scala/scala
+wrong	Shell	Apex	linguist/samples/Shell/busybox.trigger
+wrong	Shell	Apex	linguist/samples/Shell/udev.trigger
+wrong	Smalltalk	C#	linguist/samples/Smalltalk/Booleans.cs
+wrong	Smalltalk	C#	linguist/samples/Smalltalk/Collections.cs
+wrong	SystemVerilog	Verilog	linguist/samples/SystemVerilog/util.vh
+wrong	Text	Forth	linguist/samples/Text/messages.fr
+wrong	Text	Wolfram	linguist/samples/Text/aptitude-defaults.nb
+wrong	Text	Wolfram	linguist/samples/Text/tutor.nb
+wrong	XML	Objective-C++	linguist/samples/XML/some-ideas.mm
+wrong	vb.net	Visual Basic	pygments/tests/examplefiles/vb.net/test.vb
+wrong	verilog	Coq	pygments/tests/examplefiles/verilog/example_coq.v

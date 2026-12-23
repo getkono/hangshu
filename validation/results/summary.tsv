@@ -1,0 +1,13 @@
+corpus	result	files
+linguist	missed	112
+linguist	right	1541
+linguist	unknown, left alone	1473
+linguist	unknown, taken for another	355
+linguist	wrong	44
+pygments	missed	6
+pygments	right	233
+pygments	unknown, left alone	337
+pygments	unknown, taken for another	94
+pygments	wrong	2
+linguist	generated, right	61
+linguist	generated, wrong	14

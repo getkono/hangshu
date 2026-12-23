@@ -1,0 +1,65 @@
+language	file	first line	lines	why
+ATS	linguist/samples/ATS/YonedaLemma.dats	107	14	Theirs: the grammar takes some code between comments for comment.
+AsciiDoc	linguist/samples/AsciiDoc/encoding.asciidoc	1	9	Rule: hangshu counts all of a prose file as comment.
+AsciiDoc	linguist/samples/AsciiDoc/list.asc	1	9	Rule: hangshu counts all of a prose file as comment.
+AsciiDoc	linguist/samples/AsciiDoc/sample.adoc	1	16	Rule: hangshu counts all of a prose file as comment.
+Astro	linguist/samples/Astro/index.astro	1	2	Rule: the `---` fence is code.
+Batch	linguist/samples/Batchfile/filenames/gradlew.bat	1	30	Theirs: `@rem` is a comment that is not echoed.
+Batch	linguist/samples/Batchfile/filenames/mvnw.cmd	1	51	Theirs: `@rem` is a comment that is not echoed.
+C	linguist/samples/C/script	1	1	Rule: a first line starting with `#!` is a comment.
+C#	linguist/samples/C#/Program.cs	9	4	Theirs: the grammar loses its place.
+C#	linguist/samples/C#/_CodeSugarIO.DriveInfo.cs.pp	25	17	Theirs: the grammar loses its place.
+ColdFusion	linguist/samples/ColdFusion/example.cfm	2	2	Theirs: the grammar misses nested comments.
+GDB Script	linguist/samples/GDB/as3.gdbinit	42	21	Ours: the text of `document` counts as code or comment by its first character.
+Gml	linguist/samples/Game Maker Language/jsonion.gml	627	206	Theirs: the grammar loses its place after a string.
+Gml	linguist/samples/Game Maker Language/jsonion_test.gml	496	85	Theirs: the grammar loses its place after a string.
+Haml	linguist/samples/Haml/buttons.html.haml.deface	2	1	Ours: the lines indented under a comment count as code.
+Jupyter Notebooks	linguist/samples/Jupyter Notebook/JupyterNotebook.ipynb	7	33	Rule: hangshu counts the cells, the grammar their JSON.
+Just	linguist/samples/Just/kitchen-sink.just	138	1	Ours: a `#!` line inside a recipe counts as comment.
+LOLCODE	linguist/samples/LOLCODE/LOLTracer.lol	618	1	Theirs: `BTW` starts no comment without a space.
+Lex	linguist/samples/Lex/zend_ini_scanner.l	549	2	Theirs: the grammar misses comments inside actions.
+Autoconf	linguist/samples/M4Sugar/ax_ruby_devel.m4	61	35	Theirs: the grammar misses `dnl` and `#` inside arguments.
+Autoconf	linguist/samples/M4Sugar/list.m4	38	5	Theirs: the grammar misses `dnl` and `#` inside arguments.
+MDX	linguist/samples/MDX/sample.mdx	1	133	Rule: hangshu counts prose as comment.
+Markdown	linguist/samples/Markdown/README.mdown	1	13	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/bunyan.1.ronn	1	131	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/csharp6.workbook	1	74	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/filenames/contents.lr	1	79	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/livebook.livemd	3	9	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/minimal.md	1	1	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/ronn-format.7.ronn	1	104	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/ronn.1.ronn	1	219	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/sway.5.scd	1	735	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/symlink.md	1	13	Rule: hangshu counts all of a prose file as comment.
+Markdown	linguist/samples/Markdown/tender.md	1	2	Rule: hangshu counts all of a prose file as comment.
+Org	linguist/samples/Org/org.org	1	125	Rule: hangshu counts all of a prose file as comment.
+PHP	linguist/samples/PHP/filenames/.php	1	1	Rule: a first line starting with `#!` is a comment.
+PHP	linguist/samples/PHP/php	1	1	Rule: a first line starting with `#!` is a comment.
+PHP	linguist/samples/PHP/php-script	1	1	Rule: a first line starting with `#!` is a comment.
+PHP	linguist/samples/PHP/php2	1	1	Rule: a first line starting with `#!` is a comment.
+Prolog	linguist/samples/Prolog/dleak-report	1	1	Rule: a first line starting with `#!` is a comment.
+RPM Specfile	linguist/samples/RPM Spec/apache.spec	126	34	Theirs: the grammar misses `#` lines.
+RPM Specfile	linguist/samples/RPM Spec/manos.spec	1	6	Theirs: the grammar misses `#` lines.
+Raku	linguist/samples/Raku/test.p6	72	1	Ours: the paragraph under `=for` counts as code.
+Ren'Py	linguist/samples/Ren'Py/example.rpy	3	1	Theirs: the line starts with an invisible byte order mark.
+Rust	linguist/samples/Rust/base64url	1	1	Rule: a first line starting with `#!` is a comment.
+SQL	linguist/samples/SQL/db.sql	213	3	Rule: a backslash escapes a quote, as in MySQL; standard SQL has no such escape.
+Wolfram	linguist/samples/Wolfram Language/configure-jupyter.wls	1	1	Rule: a first line starting with `#!` is a comment.
+Wolfram	linguist/samples/Wolfram Language/install_dependencies.wls	1	1	Rule: a first line starting with `#!` is a comment.
+ZenCode	linguist/samples/ZenScript/sample.zs	1	4	Theirs, but for `#loader`: a directive, which counts here as a comment.
+ReStructuredText	linguist/samples/reStructuredText/HACKING.rst.txt	1	249	Rule: hangshu counts all of a prose file as comment.
+Automake	pygments/tests/examplefiles/make/python25-bsd.mak	189	4	Rule: a `@#` recipe line is a command, which the shell ignores.
+Markdown	pygments/tests/examplefiles/markdown/example.md	1	3	Rule: hangshu counts all of a prose file as comment.
+Mojo	pygments/tests/examplefiles/mojo/sample.mojo	24	16	Rule: a docstring is a comment.
+Org	pygments/tests/examplefiles/org/example.org	2	128	Rule: hangshu counts all of a prose file as comment.
+Raku	pygments/tests/examplefiles/perl6/test.p6	72	1	Ours: the paragraph under `=for` counts as code.
+Python	pygments/tests/examplefiles/python/unicodedoc.py	5	1	Rule: a first line starting with `#!` is a comment.
+Racket	pygments/tests/examplefiles/racket/example.rkt	19	1	Ours: `#;`, which comments out one expression, is not known.
+Twig	pygments/tests/examplefiles/twig/twig_test	3904	10	Ours: `{#` inside a string opens a comment.
+GNU Style Assembly	tokei/tests/data/gas.S	2	3	Theirs: `#include` is a directive.
+Haml	tokei/tests/data/haml.haml	1	6	Ours: the lines indented under a comment count as code.
+Liquid	tokei/tests/data/liquid.liquid	1	1	Theirs: the text inside a comment.
+Mojo	tokei/tests/data/mojo.mojo	15	5	Rule: a docstring is a comment.
+Odin	tokei/tests/data/odin.odin	1	1	Theirs: the lexer rejects most of the file.
+Org	tokei/tests/data/org_mode.org	3	6	Rule: hangshu counts all of a prose file as comment.
+Ruby HTML	tokei/tests/data/ruby_html.erb	1	9	Theirs: the lexer reads Ruby only, and misses HTML comments.
