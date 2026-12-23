@@ -12,10 +12,10 @@ Language                Files    Lines     Code  Comments  Blanks   Tests
 Python                   2117  1032366   750734    126816  154816  646821
 C                         468   629054   488708     69737   70609    7444
 ReStructuredText          658   467662        0    332301  135361       0
-C Header                  614   298846   252947     16689   29210       0
+C Header                  613   298762   252864     16688   29210       0
 …
 ─────────────────────────────────────────────────────────────────────────
-Total                    4688  2710918  1648071    659619  403228  714669
+Total                    4698  2719653  1654726    660939  403988  714669
 ```
 
 - Every line is counted once, so the numbers add up, embedded languages included.
@@ -76,4 +76,5 @@ Contributions are welcome, languages above all: one is a row in `crates/hangshu/
 `mise run check` runs every gate.
 
 Licensed under MIT or Apache-2.0, at your choice. Many language definitions derive from
-[tokei](https://github.com/XAMPPRocky/tokei).
+[tokei](https://github.com/XAMPPRocky/tokei), and many file names from
+[Linguist](https://github.com/github-linguist/linguist).
