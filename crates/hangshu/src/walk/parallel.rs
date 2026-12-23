@@ -25,6 +25,8 @@ pub struct TreeReport {
     pub files: Vec<FileReport>,
     /// Every file or directory that was not counted, by path, and why.
     pub skipped: Vec<(PathBuf, Skip)>,
+    /// Whether it stopped early, so that files are missing here without a word on which.
+    pub cancelled: bool,
 }
 
 impl TreeReport {
@@ -164,6 +166,7 @@ impl<'a> Shared<'a> {
     fn finish<'r>(self, roots: impl IntoIterator<Item = &'r Path>) -> TreeReport {
         let mut report = self.total.into_inner().unwrap_or_else(PoisonError::into_inner);
         report.sort();
+        report.cancelled = self.counter.is_cancelled();
         if self.counter.finds_roles() {
             let texts = self.attributes.into_inner().unwrap_or_else(PoisonError::into_inner);
             report.mark(&GitAttributes::new(self.base, roots, texts));
@@ -196,6 +199,9 @@ pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, Invalid
     builder.build_parallel().run(|| {
         let mut worker = Worker::new(&shared);
         Box::new(move |entry| {
+            if counter.is_cancelled() {
+                return WalkState::Quit;
+            }
             match entry {
                 Ok(entry) if entry.file_type().is_some_and(|kind| kind.is_file()) => {
                     let (path, depth) = (entry.path(), entry.depth());
@@ -245,6 +251,9 @@ impl Counter {
                 scope.spawn(|| {
                     let mut worker = Worker::new(&shared);
                     while let Some(file) = files.get(next.fetch_add(1, Ordering::Relaxed)) {
+                        if self.is_cancelled() {
+                            break;
+                        }
                         let file = file.as_ref();
                         let source = root.join(file);
                         match std::fs::symlink_metadata(&source) {

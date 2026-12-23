@@ -1,3 +1,8 @@
+#[cfg(feature = "walk")]
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 use std::{borrow::Cow, cell::RefCell, path::Path};
 
 use crate::{
@@ -29,6 +34,8 @@ pub struct Counter {
     doc_markup: bool,
     cells_only: bool,
     roles: bool,
+    #[cfg(feature = "walk")]
+    cancelled: Option<Arc<AtomicBool>>,
 }
 
 impl Default for Counter {
@@ -46,6 +53,8 @@ impl Counter {
             doc_markup: false,
             cells_only: false,
             roles: true,
+            #[cfg(feature = "walk")]
+            cancelled: None,
         }
     }
 
@@ -83,6 +92,17 @@ impl Counter {
     #[must_use]
     pub fn cells_only(mut self, on: bool) -> Self {
         self.cells_only = on;
+        self
+    }
+
+    /// Stops counting many files soon after `flag` is set, from any thread.
+    ///
+    /// The report then holds the files counted so far, and
+    /// [`TreeReport::cancelled`](crate::TreeReport::cancelled) is set.
+    #[cfg(feature = "walk")]
+    #[must_use]
+    pub fn cancelled_by(mut self, flag: Arc<AtomicBool>) -> Self {
+        self.cancelled = Some(flag);
         self
     }
 
@@ -147,6 +167,11 @@ impl Counter {
     #[cfg(feature = "walk")]
     pub(crate) fn finds_roles(&self) -> bool {
         self.roles
+    }
+
+    #[cfg(feature = "walk")]
+    pub(crate) fn is_cancelled(&self) -> bool {
+        self.cancelled.as_ref().is_some_and(|flag| flag.load(Ordering::Relaxed))
     }
 
     fn scan_as(

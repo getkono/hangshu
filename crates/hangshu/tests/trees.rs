@@ -160,3 +160,15 @@ fn git_attributes_reach_down_from_the_top_of_the_repository() {
         assert_eq!(found.collect::<Vec<_>>(), expected);
     }
 }
+
+#[test]
+fn a_flag_stops_the_count() {
+    let root = tree("cancel", FILES);
+    let flag = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let counter = Counter::new().cancelled_by(flag.clone());
+    let count =
+        || [Walk::new(&root).count(&counter).unwrap(), counter.count_files(&root, &["gen/a.rs"])];
+    assert!(count().iter().all(|report| !report.cancelled && !report.files.is_empty()));
+    flag.store(true, std::sync::atomic::Ordering::Relaxed);
+    assert!(count().iter().all(|report| report.cancelled && report.files.is_empty()));
+}
