@@ -77,4 +77,4 @@ Contributions are welcome, languages above all: one is a row in `crates/hangshu/
 
 Licensed under MIT or Apache-2.0, at your choice. Many language definitions derive from
 [tokei](https://github.com/XAMPPRocky/tokei), and many file names from
-[Linguist](https://github.com/github-linguist/linguist).
+[Linguist](https://github.com/github-linguist/linguist): [their notices](LICENSE-THIRD-PARTY).
