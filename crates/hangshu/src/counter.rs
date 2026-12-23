@@ -130,6 +130,11 @@ impl Counter {
         self.scan_as(language, Path::new(""), Path::new(""), text, each).issues
     }
 
+    #[cfg(feature = "walk")]
+    pub(crate) fn finds_roles(&self) -> bool {
+        self.roles
+    }
+
     fn scan_as(
         &self,
         language: Language,

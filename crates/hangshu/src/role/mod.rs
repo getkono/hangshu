@@ -2,6 +2,8 @@
 
 mod attribute;
 mod generated;
+#[cfg(feature = "walk")]
+mod git_attributes;
 mod items;
 mod paths;
 #[cfg(test)]
@@ -9,9 +11,9 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
-#[cfg(feature = "walk")]
-pub(crate) use generated::Attributes;
 pub use generated::Generated;
+#[cfg(feature = "walk")]
+pub(crate) use git_attributes::{GitAttributes, read as read_git_attributes};
 
 use crate::{Facts, Issue, Language, Roles, scan::Sink};
 

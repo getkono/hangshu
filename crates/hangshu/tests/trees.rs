@@ -133,3 +133,30 @@ fn generated_files_have_the_role() {
     let all: hangshu::Tally = report.files.iter().map(|file| file.tally()).sum();
     assert_eq!(all.counts(hangshu::Rule::DEFAULT), report.counts());
 }
+
+#[test]
+fn git_attributes_reach_down_from_the_top_of_the_repository() {
+    let top = b"[attr]made linguist-generated\n*.made.rs made\n\"a b.rs\" made\nb/c.rs -made\nd.rs made !linguist-generated\n";
+    let root = tree(
+        "attributes",
+        &[
+            (".gitattributes", b"*.rs linguist-generated\n"),
+            ("top/.git/HEAD", b""),
+            ("top/.gitattributes", top),
+            ("top/b/a.made.rs", b"x\n"),
+            ("top/b/a b.rs", b"x\n"),
+            ("top/b/c.rs", b"x\n"),
+            ("top/b/d.rs", b"x\n"),
+        ],
+    );
+    let counter = Counter::new();
+    let expected = [("a b.rs", true), ("a.made.rs", true), ("c.rs", false), ("d.rs", false)];
+    let listed = counter.count_files(root.join("top/b"), &expected.map(|(path, _)| path));
+    let walked = Walk::new(root.join("top/b")).count(&counter).unwrap();
+    for report in [listed, walked] {
+        let found = report.files.iter().map(|file| {
+            (file.path.file_name().unwrap().to_str().unwrap(), file.generated.is_some())
+        });
+        assert_eq!(found.collect::<Vec<_>>(), expected);
+    }
+}

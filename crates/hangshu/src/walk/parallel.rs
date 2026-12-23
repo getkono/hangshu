@@ -1,9 +1,10 @@
 use std::{
+    collections::HashSet,
     fs::File,
     io::{self, Read},
     path::{Path, PathBuf},
     sync::{
-        Mutex,
+        Mutex, PoisonError,
         atomic::{AtomicUsize, Ordering},
     },
 };
@@ -11,7 +12,10 @@ use std::{
 use ignore::{WalkBuilder, WalkState, overrides::OverrideBuilder};
 
 use super::{InvalidPattern, Walk};
-use crate::{Counter, Counts, FileReport, Roles, Skip, role::Attributes};
+use crate::{
+    Counter, Counts, FileReport, Roles, Skip,
+    role::{GitAttributes, read_git_attributes},
+};
 
 /// Many files, counted together.
 #[derive(Debug, Default)]
@@ -29,8 +33,9 @@ impl TreeReport {
         self.files.iter().map(FileReport::counts).sum()
     }
 
-    fn finish(mut self, attributes: Attributes) -> Self {
-        let modules: std::collections::HashSet<_> =
+    /// Marks what only other files say: test modules, and `.gitattributes`.
+    fn mark(&mut self, attributes: &GitAttributes) {
+        let modules: HashSet<_> =
             self.files.iter_mut().flat_map(|file| std::mem::take(&mut file.test_modules)).collect();
         for file in &mut self.files {
             let declared = |path: &Path| path.ancestors().any(|path| modules.contains(path));
@@ -45,8 +50,6 @@ impl TreeReport {
                 file.tally.set_role(Roles::GENERATED, file.generated.is_some());
             }
         }
-        self.sort();
-        self
     }
 
     /// Orders by path, byte by byte as git does; cheap for runs already in order.
@@ -56,33 +59,61 @@ impl TreeReport {
     }
 }
 
+/// What the threads have in common.
+struct Shared<'a> {
+    counter: &'a Counter,
+    /// What the files are relative to.
+    base: &'a Path,
+    total: Mutex<TreeReport>,
+    /// The directories searched for a `.gitattributes`, and those found.
+    searched: Mutex<HashSet<PathBuf>>,
+    attributes: Mutex<Vec<(PathBuf, String)>>,
+}
+
 /// One thread's share of the work.
 struct Worker<'a> {
-    counter: &'a Counter,
-    total: &'a Mutex<(TreeReport, Attributes)>,
+    shared: &'a Shared<'a>,
     report: TreeReport,
-    /// Each `.gitattributes` found: its directory and its text.
-    attributes: Vec<(PathBuf, String)>,
+    directory: PathBuf,
     buffer: Vec<u8>,
 }
 
 impl<'a> Worker<'a> {
-    fn new(counter: &'a Counter, total: &'a Mutex<(TreeReport, Attributes)>) -> Self {
-        let (report, attributes, buffer) = Default::default();
-        Self { counter, total, report, attributes, buffer }
+    fn new(shared: &'a Shared<'a>) -> Self {
+        // No path is in a directory called "\0", so the first file starts a search.
+        let directory = PathBuf::from("\0");
+        Self { shared, report: TreeReport::default(), directory, buffer: Vec::new() }
+    }
+
+    /// Looks for `.gitattributes` in `directory` and those above it.
+    fn search(&mut self, directory: &Path) {
+        self.directory = directory.to_owned();
+        for directory in directory.ancestors() {
+            let Ok(mut searched) = self.shared.searched.lock() else { return };
+            if !searched.insert(directory.to_owned()) {
+                return;
+            }
+            drop(searched);
+            if let Some(text) = read_git_attributes(&self.shared.base.join(directory))
+                && let Ok(mut attributes) = self.shared.attributes.lock()
+            {
+                attributes.push((directory.to_owned(), text));
+            }
+        }
     }
 
     /// Counts the file at `source`, reported as `path`, which is `below` its root.
     fn count(&mut self, source: &Path, path: &Path, below: &Path) {
-        if path.file_name().is_some_and(|name| name == ".gitattributes")
-            && let Ok(text) = std::fs::read_to_string(source)
+        let counter = self.shared.counter;
+        if counter.finds_roles()
+            && let Some(directory) = path.parent().filter(|directory| *directory != self.directory)
         {
-            self.attributes.push((path.parent().unwrap_or(Path::new("")).to_owned(), text));
+            self.search(directory);
         }
-        let counted = if self.counter.languages().may_detect(path) {
+        let counted = if counter.languages().may_detect(path) {
             read(source, &mut self.buffer)
                 .map_err(Skip::Unreadable)
-                .and_then(|size| self.counter.count_below(path, below, &self.buffer[..size]))
+                .and_then(|size| counter.count_below(path, below, &self.buffer[..size]))
         } else {
             Err(Skip::Unrecognized)
         };
@@ -96,12 +127,9 @@ impl<'a> Worker<'a> {
 impl Drop for Worker<'_> {
     fn drop(&mut self) {
         self.report.sort();
-        let Ok(mut total) = self.total.lock() else { return };
-        total.0.files.append(&mut self.report.files);
-        total.0.skipped.append(&mut self.report.skipped);
-        for (directory, text) in self.attributes.drain(..) {
-            total.1.add(&directory, &text);
-        }
+        let Ok(mut total) = self.shared.total.lock() else { return };
+        total.files.append(&mut self.report.files);
+        total.skipped.append(&mut self.report.skipped);
     }
 }
 
@@ -127,11 +155,21 @@ fn read(path: &Path, buffer: &mut Vec<u8>) -> io::Result<usize> {
     }
 }
 
-fn finish(total: Mutex<(TreeReport, Attributes)>) -> TreeReport {
-    let (report, mut attributes) =
-        total.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
-    attributes.sort();
-    report.finish(attributes)
+impl<'a> Shared<'a> {
+    fn new(counter: &'a Counter, base: &'a Path) -> Self {
+        let (total, searched, attributes) = Default::default();
+        Self { counter, base, total, searched, attributes }
+    }
+
+    fn finish<'r>(self, roots: impl IntoIterator<Item = &'r Path>) -> TreeReport {
+        let mut report = self.total.into_inner().unwrap_or_else(PoisonError::into_inner);
+        report.sort();
+        if self.counter.finds_roles() {
+            let texts = self.attributes.into_inner().unwrap_or_else(PoisonError::into_inner);
+            report.mark(&GitAttributes::new(self.base, roots, texts));
+        }
+        report
+    }
 }
 
 pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, InvalidPattern> {
@@ -154,9 +192,9 @@ pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, Invalid
     }
     let overrides = overrides.build();
     builder.overrides(overrides.map_err(|_| InvalidPattern(walk.exclude.join(" ")))?);
-    let total = Mutex::default();
+    let shared = Shared::new(counter, Path::new(""));
     builder.build_parallel().run(|| {
-        let mut worker = Worker::new(counter, &total);
+        let mut worker = Worker::new(&shared);
         Box::new(move |entry| {
             match entry {
                 Ok(entry) if entry.file_type().is_some_and(|kind| kind.is_file()) => {
@@ -175,7 +213,7 @@ pub(super) fn walk(walk: &Walk, counter: &Counter) -> Result<TreeReport, Invalid
             WalkState::Continue
         })
     });
-    Ok(finish(total))
+    Ok(shared.finish(walk.roots.iter().map(PathBuf::as_path)))
 }
 
 fn unreadable(error: ignore::Error) -> (PathBuf, io::Error) {
@@ -200,12 +238,12 @@ impl Counter {
         files: &[P],
     ) -> TreeReport {
         let root = root.as_ref();
-        let (total, next) = (Mutex::default(), AtomicUsize::new(0));
+        let (shared, next) = (Shared::new(self, root), AtomicUsize::new(0));
         let threads = std::thread::available_parallelism().map_or(1, usize::from);
         std::thread::scope(|scope| {
             for _ in 0..threads.min(files.len()) {
                 scope.spawn(|| {
-                    let mut worker = Worker::new(self, &total);
+                    let mut worker = Worker::new(&shared);
                     while let Some(file) = files.get(next.fetch_add(1, Ordering::Relaxed)) {
                         let file = file.as_ref();
                         let source = root.join(file);
@@ -219,6 +257,6 @@ impl Counter {
                 });
             }
         });
-        finish(total)
+        shared.finish([Path::new("")])
     }
 }
