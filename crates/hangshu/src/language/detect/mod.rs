@@ -43,8 +43,10 @@ impl Registry {
             let language = interpreter.and_then(|name| self.interpreters.get(name));
             return language.or_else(dotfile).map(|language| (*language).into());
         }
-        let extensions = name.match_indices('.').map(|(at, _)| &name[at + 1..]);
-        for extension in extensions {
+        for (at, _) in name.match_indices('.') {
+            let extension = as_written(&full[..name.len()], at)
+                .filter(|written| self.extensions.contains_key(written))
+                .unwrap_or(&name[at + 1..]);
             if let Some(language) = self.extensions.get(extension) {
                 return Some(content::settle(self, extension, *language, text));
             }
@@ -56,19 +58,27 @@ impl Registry {
     /// Whether [`Registry::detect`] could find a language without reading the file.
     #[cfg(feature = "walk")]
     pub(crate) fn may_detect(&self, path: &Path) -> bool {
-        let Some(name) = path.file_name().and_then(|name| name.to_str()) else { return false };
-        let name = name.to_ascii_lowercase();
+        let Some(full) = path.file_name().and_then(|name| name.to_str()) else { return false };
+        let name = full.to_ascii_lowercase();
         if self.filenames.contains_key(name.split('.').next().unwrap_or_default()) {
             return true;
         }
-        let known = |(at, _)| {
-            let extension: &str = &name[at + 1..];
-            self.extensions.contains_key(extension.strip_suffix(".in").unwrap_or(extension))
+        let known = |(at, _): (usize, &str)| {
+            let claimed = |extension: &str| {
+                let bare = extension.strip_suffix(".in").unwrap_or(extension);
+                self.extensions.contains_key(bare)
+            };
+            claimed(&name[at + 1..]) || as_written(full, at).is_some_and(claimed)
         };
         !name.trim_start_matches('.').contains('.')
             || self.filenames.contains_key(name.as_str())
             || name.match_indices('.').any(known)
     }
+}
+
+/// The extension after the dot at `at`, unless the name is all in capitals, as DOS wrote them.
+fn as_written(name: &str, at: usize) -> Option<&str> {
+    name[..at].contains(|letter: char| letter.is_ascii_lowercase()).then(|| &name[at + 1..])
 }
 
 #[cfg(test)]
@@ -97,6 +107,14 @@ mod tests {
             ("run", "#!/usr/bin/env perl\n", Some("Perl")),
             ("run", "text", None),
             ("rs", "", None),
+            ("icoFoam.C", "", Some("C++")),
+            ("icoFoam.C.in", "", Some("C++")),
+            ("fvCFD.H", "", Some("C++ Header")),
+            ("2D.C", "", Some("C")),
+            ("2D.H", "", Some("C Header")),
+            ("a.c", "", Some("C")),
+            ("a.CPP", "", Some("C++")),
+            ("a.S", "", Some("GNU Style Assembly")),
             ("a.unheard-of", "#!/bin/sh\n", None),
         ] {
             assert_eq!(detect(path, text), name, "{path}");
@@ -143,6 +161,18 @@ mod tests {
         let found = Registry::builtin().detect(Path::new("a.m"), b"x = 1\n").unwrap();
         assert_eq!(found.language.name(), "MATLAB");
         assert!(found.candidates.len() > 1);
+    }
+
+    #[test]
+    #[cfg(feature = "walk")]
+    fn an_extension_in_capitals_alone_is_read() {
+        const FOO: crate::Definition = crate::Definition::new("Foo").extensions(&["Q"]);
+        let registry = Registry::default().with(FOO);
+        assert!(Registry::builtin().may_detect(Path::new("a.in")));
+        for (path, known) in [("a.Q", true), ("a.Q.in", true), ("a.q", false), ("A.Q", false)] {
+            assert_eq!(registry.may_detect(Path::new(path)), known, "{path}");
+            assert_eq!(registry.detect(Path::new(path), b"").is_some(), known, "{path}");
+        }
     }
 
     #[test]

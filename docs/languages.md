@@ -51,8 +51,8 @@
 | C Header | ✓ |  |  | `.h` |  |  |
 | C Shell |  | 4414 | 0 | `.csh` `.tcsh` | `.cshrc` `.login` `cshrc` |  |
 | C# | ✓ | 1003 | 21 | `.cs` `.csx` `.cs.pp` `.linq` |  |  |
-| C++ | ✓ | 22067 | 0 | `.cc` `.cpp` `.cxx` `.c++` `.pcc` `.tpp` `.tcc` `.txx` |  |  |
-| C++ Header | ✓ | 21 | 0 | `.hh` `.hpp` `.hxx` `.inl` `.ipp` `.h++` |  |  |
+| C++ | ✓ | 22067 | 0 | `.cc` `.cpp` `.cxx` `.c++` `.pcc` `.tpp` `.tcc` `.txx` `.C` |  |  |
+| C++ Header | ✓ | 21 | 0 | `.hh` `.hpp` `.hxx` `.inl` `.ipp` `.h++` `.H` |  |  |
 | C++ Module |  | 46 | 0 | `.cppm` `.ixx` `.ccm` `.mpp` `.mxx` `.cxxm` `.hppm` `.hxxm` |  |  |
 | C3 | ✓ | 190 | 0 | `.c3` |  |  |
 | Cabal |  | 231 | 0 | `.cabal` | `cabal.config` `cabal.project` |  |

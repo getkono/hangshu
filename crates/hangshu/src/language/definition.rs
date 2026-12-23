@@ -58,7 +58,10 @@ impl Definition {
         }
     }
 
-    /// File extensions, lower-case and without the leading dot. `blade.php` is one extension.
+    /// File extensions, without the leading dot. `blade.php` is one extension.
+    ///
+    /// A lower-case one matches in any case. One with capitals matches only as written, comes before
+    /// the lower-case one, and is ignored where the whole file name is in capitals: `a.C`, not `A.C`.
     #[must_use]
     pub const fn extensions(mut self, extensions: &'static [&'static str]) -> Self {
         self.extensions = extensions;
