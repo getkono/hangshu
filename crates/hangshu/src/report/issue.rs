@@ -29,6 +29,9 @@ pub enum Issue {
     },
     /// The file is not valid UTF-8 or UTF-16. Its lines are counted from the bytes as they are.
     InvalidEncoding,
+    /// A notebook is not the JSON it should be, so its cells could not be told apart; every line of the
+    /// file is counted. Only arises where [`Counter::cells_only`](crate::Counter::cells_only) is on.
+    MalformedNotebook,
     /// Several languages use this file's extension, and its content does not settle which this is.
     /// It is counted as the first, the most common one.
     AmbiguousLanguage {
@@ -44,7 +47,9 @@ impl Issue {
             Self::UnterminatedString { line }
             | Self::UnterminatedComment { line }
             | Self::UnterminatedEmbed { line } => Some(*line),
-            Self::InvalidEncoding | Self::AmbiguousLanguage { .. } => None,
+            Self::InvalidEncoding | Self::MalformedNotebook | Self::AmbiguousLanguage { .. } => {
+                None
+            }
         }
     }
 }
@@ -56,6 +61,7 @@ impl std::fmt::Display for Issue {
             Self::UnterminatedComment { .. } => f.write_str("unterminated comment"),
             Self::UnterminatedEmbed { .. } => f.write_str("unterminated embedded block"),
             Self::InvalidEncoding => f.write_str("invalid encoding"),
+            Self::MalformedNotebook => f.write_str("malformed notebook"),
             Self::AmbiguousLanguage { candidates } => {
                 f.write_str("ambiguous language:")?;
                 candidates.iter().try_for_each(|language| write!(f, " {language}"))

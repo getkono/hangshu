@@ -3,9 +3,10 @@ use std::{borrow::Cow, cell::RefCell, path::Path};
 use crate::{
     Detection, Encoding, Facts, FileReport, Issue, Kind, Language, Line, Registry, Roles, Rule,
     Skip, decode,
+    language::Mode,
     report::Tally,
     role,
-    scan::{self, Context, Sink},
+    scan::{self, Cells, Context, Sink},
     simd::Masks,
 };
 
@@ -26,6 +27,7 @@ pub struct Counter {
     registry: Cow<'static, Registry>,
     rule: Rule,
     doc_markup: bool,
+    cells_only: bool,
     roles: bool,
 }
 
@@ -42,6 +44,7 @@ impl Counter {
             registry: Cow::Borrowed(Registry::builtin()),
             rule: Rule::DEFAULT,
             doc_markup: false,
+            cells_only: false,
             roles: true,
         }
     }
@@ -74,6 +77,15 @@ impl Counter {
         self
     }
 
+    /// Whether to count only the cells of a Jupyter notebook, as if they were a file of their own,
+    /// and not the JSON around them, which also holds what they printed. Off by default, so that the
+    /// lines of every file add up to those it has on disk.
+    #[must_use]
+    pub fn cells_only(mut self, on: bool) -> Self {
+        self.cells_only = on;
+        self
+    }
+
     /// Counts the file at `path`, which holds `bytes`. The path is not opened; its directories
     /// say what the file is for, so it should be relative to the project.
     pub fn count(&self, path: &Path, bytes: &[u8]) -> Result<FileReport, Skip> {
@@ -90,7 +102,9 @@ impl Counter {
     ) -> Result<FileReport, Skip> {
         let text = decode::decode(bytes).ok_or(Skip::Binary)?;
         let detection = self.registry.detect(path, &text.bytes).ok_or(Skip::Unrecognized)?;
-        let mut rows = text.bytes.split(|&byte| byte == b'\n');
+        let cells = self.cells(detection.language, &text.bytes).flatten();
+        let mut rows =
+            cells.as_ref().map_or(&*text.bytes, |cells| &cells.text).split(|&byte| byte == b'\n');
         Ok(self.report(detection, path, path, &text, |line| {
             each(line, rows.next().unwrap_or_default());
         }))
@@ -157,11 +171,23 @@ impl Counter {
         found
     }
 
+    /// The cells of `text`, if only those count; `Some(None)` if it holds none that can be read.
+    fn cells(&self, language: Language, text: &[u8]) -> Option<Option<Cells>> {
+        (self.cells_only && language.definition().mode == Mode::Notebook).then(|| Cells::read(text))
+    }
+
     fn run<S: Sink>(&self, language: Language, text: &[u8], sink: &mut S) {
         let docs = if self.doc_markup { self.registry.named("Markdown") } else { None };
         let mut pool = POOL.take();
         let context = Context { registry: &self.registry, docs, pool: &mut pool };
-        scan::scan(context, language, text, sink);
+        match self.cells(language, text) {
+            Some(Some(cells)) => cells.scan(context, language, sink),
+            Some(None) => {
+                scan::scan(context, language, text, sink);
+                sink.issue(Issue::MalformedNotebook);
+            }
+            None => scan::scan(context, language, text, sink),
+        }
         POOL.set(pool);
     }
 

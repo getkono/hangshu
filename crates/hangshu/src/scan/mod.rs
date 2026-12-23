@@ -1,5 +1,6 @@
 //! Turns source bytes into one set of [`Facts`] per physical line.
 
+mod cells;
 mod comment;
 mod embed;
 mod heredoc;
@@ -10,6 +11,8 @@ mod properties;
 mod string;
 #[cfg(test)]
 mod tests;
+
+pub(crate) use cells::Cells;
 
 use crate::{Facts, Issue, Language, Registry, simd::Masks};
 

@@ -1225,3 +1225,52 @@ fn comments_as_their_own_readers_have_them() {
         check(language, &[], fixture);
     }
 }
+
+#[test]
+fn only_the_cells_of_a_notebook() {
+    let counter = Counter::new().cells_only(true);
+    let source = r##"{"worksheets": [], "cells": [
+        {"cell_type": "markdown", "source": "# \u00e9\ud83d\ude00\n\ntext"},
+        {"cell_type": "code", "outputs": [{"text": ["# no\n"]}], "source": ["# a\n", "b = '''\n", "# c\n", "'''\n"]},
+        {"cell_type": "raw", "source": ["d"]}, {"cell_type": "code", "source": []}
+    ], "metadata": {"language_info": {"name": "python", "version": 3.1e+4}, "x": [true, null, {}]}}"##;
+    let mut lines = Vec::new();
+    let one_line = source.replace('\n', " ");
+    for source in [source, &one_line] {
+        lines.clear();
+        let report = counter
+            .inspect("a.ipynb".as_ref(), source.as_bytes(), |line, text| {
+                lines.push((line.number, line.language.name(), line.kind, text.to_vec()));
+            })
+            .unwrap();
+        assert_eq!(report.issues, []);
+        let kinds: Vec<_> = lines.iter().map(|(_, language, kind, _)| (*language, *kind)).collect();
+        use Kind::{Blank, Code, Comment};
+        assert_eq!(
+            kinds,
+            [
+                ("Markdown", Comment),
+                ("Markdown", Blank),
+                ("Markdown", Comment),
+                ("Python", Comment),
+                ("Python", Code),
+                ("Python", Code),
+                ("Python", Code),
+                ("Plain Text", Comment),
+            ]
+        );
+        assert_eq!((lines[7].0, &*lines[5].3), (8, &b"# c"[..]));
+    }
+    let count = |text: &str| counter.count("a.ipynb".as_ref(), text.as_bytes()).unwrap();
+    let old = r#"{"worksheets": [{"cells": [{"cell_type": "code", "input": "a\nb = \"c\""}]}]}"#;
+    assert_eq!(count(old).counts().code, 2);
+    let other = r#"{"metadata": {"kernelspec": {"language": "?"}}, "cells": [{"cell_type": "code", "source": "a\n\nb"}]}"#;
+    assert_eq!((count(other).counts().code, count(other).counts().blanks), (2, 1));
+    let unclosed = r#"{"cells": [{"cell_type": "code", "source": "a"}, {"cell_type": "code", "source": "b = '''"}]}"#;
+    assert_eq!(count(unclosed).issues, [Issue::UnterminatedString { line: 2 }]);
+    for broken in ["", "{", "{\"cells\": [\n}", "{} {}", &"[".repeat(9999), "{\"a\": \"\\"] {
+        let report = count(broken);
+        assert_eq!(report.issues, [Issue::MalformedNotebook], "{broken}");
+        assert_eq!(report.counts().lines(), broken.lines().count() as u64);
+    }
+}
