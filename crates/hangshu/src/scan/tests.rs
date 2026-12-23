@@ -1202,6 +1202,7 @@ fn comments_as_their_own_readers_have_them() {
         ("Q", "\nc|a:1 / one\n#|/ two\n#|/\n#|a:2\n#|\\\nc|b:a%/c"),
         ("Phix", "\nc|a = 1\n#|#[ one\n#|#[ two #]\n#|#]\nc|b = 2"),
         ("Raku", "\n#|# a\nc|my $a = q{# b};\n#|#`{{ c\n#|} d\n#|}}\nc|my $b = 1;"),
+        ("Raku", "\nd|=begin pod\nd|a\nd|=end pod\nd|=for b\nc|c();\n#|# d"),
         ("CoffeeScript", "\n#|###\n#|a\n#|###\n#|#### b\nc|c = /#/ # d\nc|e = 1"),
         ("Isabelle", "\nc|text \\<open>\nc|(* a\nc|\\<close>\n#|(* b *)\nc|c"),
         ("Pony", "\n#|/* a /* b */\n#|c */\nc|d"),

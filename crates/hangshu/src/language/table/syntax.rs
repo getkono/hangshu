@@ -81,6 +81,12 @@ pub(super) const POD: [Token; 7] = [
     Token::block("=item", "=cut").at(At::LineStart).doc(),
     Token::block("=encoding", "=cut").at(At::LineStart).doc(),
 ];
+/// These end at a blank line, not at `=cut`; only their first line is told.
+pub(super) const RAKU_POD: [Token; 3] = [
+    Token::line("=for").at(At::LineStart).doc(),
+    Token::line("=head").at(At::LineStart).doc(),
+    Token::line("=item").at(At::LineStart).doc(),
+];
 pub(super) const PERL: &[Token] = &[
     HASH,
     POD[0],
