@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Fetches what hangshu is compared with, at fixed versions, into target/validation.
+# Fetches what hangshu is compared with, at fixed versions, into validation/corpus: CI prunes target.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-to=$here/../target/validation
+to=$here/corpus
 mkdir -p "$to" && cd "$to"
 
 clone() { # name, repository, commit
