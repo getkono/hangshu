@@ -26,7 +26,7 @@ pub struct FileReport {
 impl FileReport {
     /// The whole file, embedded languages included.
     pub fn counts(&self) -> Counts {
-        self.tally.counts(self.rule, |_, _| true)
+        self.tally.counts(self.rule)
     }
 
     /// The same totals, split by the language each line is written in.
@@ -34,20 +34,25 @@ impl FileReport {
         self.tally
             .languages()
             .into_iter()
-            .map(|language| (language, self.tally.counts(self.rule, |of, _| of == language)))
+            .map(|language| (language, self.tally.counts_of(self.rule, |of, _| of == language)))
     }
 
     /// The same totals, split into lines of the same language and exactly the same roles.
     pub fn parts(&self) -> impl Iterator<Item = (Language, Roles, Counts)> {
         self.tally.parts().into_iter().map(|(language, roles)| {
-            let counts = self.tally.counts(self.rule, |of, has| (of, has) == (language, roles));
+            let counts = self.tally.counts_of(self.rule, |of, has| (of, has) == (language, roles));
             (language, roles, counts)
         })
     }
 
     /// The lines that have every one of `roles`.
     pub fn role(&self, roles: Roles) -> Counts {
-        self.tally.counts(self.rule, |_, has| has.has(roles))
+        self.tally.counts_of(self.rule, |_, has| has.has(roles))
+    }
+
+    /// The lines behind every total here, to add to those of other files.
+    pub fn tally(&self) -> &Tally {
+        &self.tally
     }
 
     /// The same report under another rule, without reading the file again.

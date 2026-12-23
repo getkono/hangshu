@@ -14,10 +14,20 @@ macro_rules! bitset {
                 self.0 & other.0 == other.0
             }
 
+            /// Whether any flag of `other` is set.
+            pub const fn intersects(self, other: Self) -> bool {
+                self.0 & other.0 != 0
+            }
+
             /// Both sets together.
             #[must_use]
             pub const fn with(self, other: Self) -> Self {
                 Self(self.0 | other.0)
+            }
+
+            #[allow(dead_code)]
+            pub(crate) const fn without(self, other: Self) -> Self {
+                Self(self.0 & !other.0)
             }
 
             #[allow(dead_code)]
@@ -83,7 +93,7 @@ bitset! {
 }
 
 bitset! {
-    /// What a line is for, beyond shipped code.
+    /// What a line is, beyond shipped code that someone wrote.
     Roles {
         /// Test code.
         TEST = 0, "test";
@@ -91,5 +101,7 @@ bitset! {
         BENCH = 1, "bench";
         /// Example code.
         EXAMPLE = 2, "example";
+        /// Written by a tool; [`FileReport::generated`](crate::FileReport::generated) says how that is known.
+        GENERATED = 3, "generated";
     }
 }

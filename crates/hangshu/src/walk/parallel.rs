@@ -38,10 +38,11 @@ impl TreeReport {
                 && file.path.extension().is_some_and(|extension| extension == "rs")
                 && declared(&file.path)
             {
-                file.tally.add_role(Roles::TEST);
+                file.tally.set_role(Roles::TEST, true);
             }
             if !attributes.is_empty() {
                 file.generated = attributes.apply(&file.path, file.generated);
+                file.tally.set_role(Roles::GENERATED, file.generated.is_some());
             }
         }
         self.sort();

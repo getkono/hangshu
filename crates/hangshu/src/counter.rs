@@ -141,6 +141,9 @@ impl Counter {
         let mut found = role::Found::default();
         if self.roles {
             found = role::find(language, path, below, text, |sink| self.run(language, text, sink));
+            if found.generated.is_some() {
+                found.whole |= Roles::GENERATED;
+            }
         }
         let mut lines =
             Lines { counter: self, found: &found, number: 0, issues: Vec::new(), each: &mut each };
@@ -172,7 +175,12 @@ impl Counter {
         let mut flush = |run: Option<(Language, Roles)>, histogram: &mut [u32; 64]| {
             let Some((language, roles)) = run else { return };
             for (facts, lines) in (0u8..).zip(histogram).filter(|(_, lines)| **lines > 0) {
-                tally.add(language, roles, Facts::from_bits(facts), std::mem::take(lines));
+                tally.add(
+                    language,
+                    roles,
+                    Facts::from_bits(facts),
+                    u64::from(std::mem::take(lines)),
+                );
             }
         };
         let found = self.scan_as(language, path, below, &text.bytes, |line| {

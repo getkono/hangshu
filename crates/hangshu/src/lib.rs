@@ -20,7 +20,7 @@ pub use counter::Counter;
 pub use decode::Encoding;
 pub use language::{At, Confidence, Definition, Detection, Heredoc, Language, Registry, Token};
 pub use line::{Counts, Facts, Kind, Line, Roles, Rule};
-pub use report::{FileReport, Issue, Skip};
+pub use report::{FileReport, Issue, Skip, Tally};
 pub use role::Generated;
 #[cfg(feature = "walk")]
 pub use walk::{InvalidPattern, TreeReport, Walk};
