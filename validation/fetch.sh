@@ -27,4 +27,4 @@ fi
 [ -x venv/bin/python ] || python3 -m venv venv
 venv/bin/pip install -q --disable-pip-version-check -r "$here/requirements.txt"
 npm ci --prefix "$here" --ignore-scripts --no-audit --no-fund --silent
-[ -x bin/tokei ] || cargo install -q --locked --features json --root . tokei@15.0.0
+[ -x bin/tokei ] || cargo install -q --locked --root . tokei@15.0.0
