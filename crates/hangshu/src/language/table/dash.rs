@@ -22,6 +22,6 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("Lua").extensions(&["lua", "luau", "nse", "p8", "pd_lua", "rbxs", "rockspec", "wlua"]).filenames(&[".luacheckrc"]).interpreters(&["lua", "luajit", "luau"]).syntax(LUA).verified(),
     Definition::new("MoonScript").extensions(&["moon"]).interpreters(&["moon"]).syntax(&[Token::line("--"), Token::bracket("[", b'=', false), DOUBLE, SINGLE]),
     Definition::new("PureScript").extensions(&["purs"]).syntax(HASKELL),
-    Definition::new("SQL").extensions(&["sql"]).syntax(&[Token::line("--"), STARS, Token::string("'", "'").doubled().multiline(), Token::string("\"", "\"").doubled().multiline()]).verified(),
+    Definition::new("SQL").extensions(&["sql"]).syntax(&[Token::line("--"), STARS, Token::string("'", "'").doubled().multiline(), Token::string("\"", "\"").doubled().multiline()]).verified().note("`\\'` is an escaped quote, as in MySQL; other dialects end the string there."),
     Definition::new("Unison").extensions(&["u"]).syntax(HASKELL),
 ];

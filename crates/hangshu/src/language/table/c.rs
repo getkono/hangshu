@@ -141,7 +141,7 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("Xcode Config").extensions(&["xcconfig"]).syntax(&[SLASHES, DOUBLE, SINGLE]),
     Definition::new("Xtend").extensions(&["xtend"]).syntax(&[SLASHES, STARS, DOUBLE, SINGLE, TRIPLE_SINGLE]),
     Definition::new("Yacc").extensions(&["y", "yy", "ypp", "yacc"]).aliases(&["bison"]).syntax(&[SLASHES, STARS, DOUBLE, CHAR]),
-    Definition::new("ZenCode").extensions(&["zs"]).syntax(&[SLASHES, HASH, STARS, Token::string("@\"", "\"").multiline(), Token::string("@'", "'").multiline(), DOUBLE, SINGLE]),
+    Definition::new("ZenCode").extensions(&["zs"]).syntax(&[SLASHES, HASH, STARS, Token::string("@\"", "\"").multiline(), Token::string("@'", "'").multiline(), DOUBLE, SINGLE]).note("`#loader` and other directives count as comments."),
     Definition::new("Zig").extensions(&["zig", "zon", "zig.zon"]).syntax(&[Token::line("////"), SLASHES_DOC, Token::line("//!").doc(), SLASHES, Token::line_string("\\\\"), DOUBLE, CHAR]).verified(),
     Definition::new("ZoKrates").extensions(&["zok"]).syntax(&[SLASHES, STARS]),
 ];

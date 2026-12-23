@@ -24,8 +24,8 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("INI").extensions(&["ini", "cnf", "dof", "lektorproject", "mount", "network", "prefs", "service", "socket", "target", "timer", "url"]).filenames(&[".buckconfig", ".codespellrc", ".coveragerc", ".flake8", ".gitreview", ".perlcriticrc", ".pylintrc", "buildozer.spec", "pylintrc", "vlcrc"]).syntax(&[Token::line(";").at(At::FirstOnLine), Token::line("#").at(At::FirstOnLine)]),
     Definition::new("LLVM").extensions(&["ll"]).syntax(&[Token::line(";"), DOUBLE, SINGLE]),
     Definition::new("Module-Definition").extensions(&["def"]).syntax(&[Token::line(";")]),
-    Definition::new("Racket").extensions(&["rkt", "scrbl", "rktd", "rktl"]).interpreters(&["racket"]).syntax(LISP),
-    Definition::new("Scheme").extensions(&["scm", "ss", "sld", "sps"]).interpreters(&["bigloo", "chicken", "csi", "gosh", "guile", "r6rs", "scheme"]).syntax(LISP),
+    Definition::new("Racket").extensions(&["rkt", "scrbl", "rktd", "rktl"]).interpreters(&["racket"]).syntax(LISP).note("What `#;` comments out counts as code."),
+    Definition::new("Scheme").extensions(&["scm", "ss", "sld", "sps"]).interpreters(&["bigloo", "chicken", "csi", "gosh", "guile", "r6rs", "scheme"]).syntax(LISP).note("What `#;` comments out counts as code."),
     Definition::new("SRecode Template").extensions(&["srt"]).syntax(&[Token::line(";;")]),
     Definition::new("WebAssembly").extensions(&["wat", "wast"]).syntax(&[Token::line(";;"), DOUBLE, SINGLE]),
 ];

@@ -21,7 +21,7 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("FORTRAN Legacy").extensions(&["f", "for", "ftn", "f77", "pfo"]).syntax(&[Token::line("c").at(At::LineStart), Token::line("C").at(At::LineStart), Token::line("*").at(At::LineStart), Token::line("!"), Token::string("'", "'").doubled(), Token::string("\"", "\"").doubled()]),
     Definition::new("FORTRAN Modern").extensions(&["f03", "f08", "f90", "f95", "fpp"]).aliases(&["fortran"]).syntax(&[Token::line("!"), Token::string("'", "'").doubled(), Token::string("\"", "\"").doubled()]).verified(),
     Definition::new("FreeMarker").extensions(&["ftl", "ftlh", "ftlx"]).syntax(&[Token::block("<#--", "-->"), Token::block("[#--", "--]")]),
-    Definition::new("Haml").extensions(&["haml", "haml.deface"]).syntax(&[Token::line("/").at(At::FirstOnLine), Token::line("-#"), DOUBLE, SINGLE]),
+    Definition::new("Haml").extensions(&["haml", "haml.deface"]).syntax(&[Token::line("/").at(At::FirstOnLine), Token::line("-#"), DOUBLE, SINGLE]).note("Lines indented under a comment count as code."),
     Definition::new("Happy").extensions(&["ly"]),
     Definition::new("HEX").extensions(&["hex"]),
     Definition::new("HICAD").extensions(&["mac"]).syntax(&[Token::line("REM").word().at(At::FirstOnLine)]),

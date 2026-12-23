@@ -57,6 +57,11 @@ impl Language {
         self.0.definition.confidence
     }
 
+    /// What to know about how it is counted, if anything.
+    pub fn note(self) -> Option<&'static str> {
+        self.0.definition.note
+    }
+
     pub(crate) fn definition(self) -> &'static Definition {
         &self.0.definition
     }

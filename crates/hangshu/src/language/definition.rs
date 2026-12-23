@@ -38,6 +38,7 @@ pub struct Definition {
     pub(crate) mode: Mode,
     pub(crate) outside: Option<(&'static str, &'static str)>,
     pub(crate) confidence: Confidence,
+    pub(crate) note: Option<&'static str>,
 }
 
 impl Definition {
@@ -53,6 +54,7 @@ impl Definition {
             mode: Mode::Code,
             outside: None,
             confidence: Confidence::Basic,
+            note: None,
         }
     }
 
@@ -89,6 +91,13 @@ impl Definition {
     #[must_use]
     pub const fn syntax(mut self, syntax: &'static [Token]) -> Self {
         self.syntax = syntax;
+        self
+    }
+
+    /// What to know about how it is counted, such as what is misread.
+    #[must_use]
+    pub const fn note(mut self, note: &'static str) -> Self {
+        self.note = Some(note);
         self
     }
 
