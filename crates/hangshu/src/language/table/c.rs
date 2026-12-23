@@ -20,7 +20,7 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("C#").extensions(&["cs", "csx", "cs.pp", "linq"]).aliases(&["csharp"]).syntax(&[SLASHES_DOC, SLASHES, STARS, Token::string("@\"", "\"").doubled().multiline(), CS_INTERPOLATED, CS_VERBATIM, CS_VERBATIM.renamed("@$\""), Token::quote_run(), DOUBLE, CHAR]).verified(),
     Definition::new("C++").extensions(&["cc", "cpp", "cxx", "c++", "pcc", "tpp", "tcc", "txx", "C"]).aliases(&["c++"]).syntax(CPP).verified(),
     Definition::new("C++ Header").extensions(&["hh", "hpp", "hxx", "inl", "ipp", "h++", "H"]).syntax(CPP).verified(),
-    Definition::new("C++ Module").extensions(&["cppm", "ixx", "ccm", "mpp", "mxx", "cxxm", "hppm", "hxxm"]).syntax(CPP),
+    Definition::new("C++ Module").extensions(&["cppm", "ixx", "ccm", "mpp", "mxx", "cxxm", "c++m", "hppm", "hxxm"]).syntax(CPP),
     Definition::new("C3").extensions(&["c3"]).syntax(&[SLASHES, STARS_NESTED, Token::block("<*", "*>").at(At::FirstOnLine).doc(), BACKTICK, DOUBLE, CHAR]).verified(),
     Definition::new("Cairo").extensions(&["cairo"]).syntax(&[SLASHES, DOUBLE, SINGLE]),
     Definition::new("Cangjie").extensions(&["cj"]).syntax(&[SLASHES, STARS_NESTED, Token::string("#\"", "\"#").multiline(), Token::string("##\"", "\"##").multiline(), Token::string("###\"", "\"###").multiline(), Token::string("#'", "'#").multiline(), Token::string("##'", "'##").multiline(), Token::string("###'", "'###").multiline(), DOUBLE, TRIPLE]),

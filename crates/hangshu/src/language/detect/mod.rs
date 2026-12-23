@@ -114,6 +114,7 @@ mod tests {
             ("2D.H", "", Some("C Header")),
             ("a.c", "", Some("C")),
             ("a.CPP", "", Some("C++")),
+            ("a.c++m", "", Some("C++ Module")),
             ("a.S", "", Some("GNU Style Assembly")),
             ("a.unheard-of", "#!/bin/sh\n", None),
         ] {
