@@ -87,12 +87,16 @@ impl<S: Sink> Scan<'_, S> {
     pub(super) fn outside(&mut self, language: &str, open: &str) {
         let Some(language) = self.embeddable(language) else { return };
         let mut openers = memmem::find_iter(self.source, open);
+        if self.at > 0 && self.at < self.source.len() {
+            self.newline(self.at);
+            self.at += 1;
+        }
         let first = openers.find(|&at| !self.source[at..].starts_with(b"<?xml"));
         let to = first.map_or(self.source.len(), |at| {
             memchr::memrchr(b'\n', &self.source[..at]).map_or(0, |at| at + 1)
         });
-        if to > 0 {
-            self.child(language, 0, to);
+        if to > self.at {
+            self.child(language, self.at, to);
         }
     }
 

@@ -98,6 +98,10 @@ impl<'a, S: Sink> Scan<'a, S> {
     pub(super) fn run(mut self) -> u32 {
         match self.language.definition().mode {
             Mode::Code => {
+                if self.source.starts_with(b"#!") && self.source.get(2) != Some(&b'[') {
+                    self.facts |= Facts::COMMENT;
+                    self.at = self.next_newline(0);
+                }
                 if let Some((language, open)) = self.language.definition().outside {
                     self.outside(language, open);
                 }

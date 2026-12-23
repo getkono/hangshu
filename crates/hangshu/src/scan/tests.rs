@@ -1184,3 +1184,39 @@ fn every_verified_language_keeps_its_strings() {
         .trim_end(),
     );
 }
+
+#[test]
+fn a_shebang_is_a_comment_in_any_language() {
+    for language in ["Python", "JavaScript", "Haskell", "Lua", "Scala", "OCaml", "Gwion"] {
+        check(language, &[], "\n#|#!/usr/bin/env run\nc|x");
+    }
+    check("Rust", &[], "\nc|#![allow(unused)]\nc|x");
+    check("PHP", &["HTML"], "\n#|#!/usr/bin/env php\nc0|<p>\nc|<?php\n#|// a\nc|$a = 1;");
+    check("PHP", &["HTML"], "\n#|#!/usr/bin/env php\nc|<?php\n#|# a");
+    check("PHP", &["HTML"], "\n#|#!/usr/bin/env php");
+}
+
+#[test]
+fn comments_as_their_own_readers_have_them() {
+    for (language, fixture) in [
+        ("Q", "\nc|a:1 / one\n#|/ two\n#|/\n#|a:2\n#|\\\nc|b:a%/c"),
+        ("Phix", "\nc|a = 1\n#|#[ one\n#|#[ two #]\n#|#]\nc|b = 2"),
+        ("Raku", "\n#|# a\nc|my $a = q{# b};\n#|#`{{ c\n#|} d\n#|}}\nc|my $b = 1;"),
+        ("CoffeeScript", "\n#|###\n#|a\n#|###\n#|#### b\nc|c = /#/ # d\nc|e = 1"),
+        ("Isabelle", "\nc|text \\<open>\nc|(* a\nc|\\<close>\n#|(* b *)\nc|c"),
+        ("Pony", "\n#|/* a /* b */\n#|c */\nc|d"),
+        ("Idris", "\nd|||| a\n#|-- b\nc|c : Nat"),
+        ("ColdFusion", "\n#|<!--- a <!--- b --->\n#|c --->\n#|<!-- d -->\nc|<cfset e = 1>"),
+        ("Janet", "\nc|\"a\nc|# b\"\n#|# c"),
+        ("Elvish", "\nc|echo 'a\nc|# b'\n#|# c"),
+        ("Glimmer JS", "\n#|<!-- a -->\n#|// b\nc|<template>c</template>"),
+        ("Bitbake", "\nc|A = \"b \\\nc|# c\"\n#|# d"),
+        ("COBOL", "\n#|      * a\n#|      / b\nc|       DISPLAY 'c'."),
+        ("Haml", "\n#|-# a\n#|/ b\nc|%p c"),
+        ("FreeMarker", "\n#|<#-- a -->\n#|[#-- b --]\nc|c"),
+        ("ASP", "\n#|<!-- a -->\n#|' b\nc|c"),
+        ("The WenYan Programming Language", "\n#|批曰。「「甲\n#|乙」」。\nc|吾有一數"),
+    ] {
+        check(language, &[], fixture);
+    }
+}

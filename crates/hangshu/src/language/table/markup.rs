@@ -27,7 +27,7 @@ pub(super) static LANGUAGES: &[Definition] = &[
     Definition::new("Org").extensions(&["org"]).text(),
     Definition::new("Plain Text").extensions(&["text", "txt"]).text(),
     Definition::new("Polly").extensions(&["polly"]).syntax(&[HTML_COMMENT, SCRIPTS]),
-    Definition::new("Razor").extensions(&["cshtml", "razor"]).syntax(&[HTML_COMMENT, Token::block("@*", "*@"), SCRIPTS]),
+    Definition::new("Razor").extensions(&["cshtml", "razor"]).syntax(&[HTML_COMMENT, Token::block("@*", "*@"), SLASHES.at(At::FirstOnLine), STARS.at(At::FirstOnLine), SCRIPTS]),
     Definition::new("ReStructuredText").extensions(&["rst"]).text(),
     Definition::new("Ruby HTML").extensions(&["rhtml", "erb"]).aliases(&["erb", "eruby"]).syntax(&[HTML_COMMENT, Token::block("<%#", "%>"), Token::embed("<%", "%>", "Ruby"), SCRIPTS]).verified(),
     Definition::new("Svelte").extensions(&["svelte"]).syntax(&[HTML_COMMENT, SCRIPTS]).verified(),

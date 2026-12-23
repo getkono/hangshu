@@ -3,7 +3,6 @@
 use crate::language::{At, Heredoc, Token};
 
 pub(super) const HASH: Token = Token::line("#");
-pub(super) const SHEBANG: Token = Token::line("#!").at(At::FileStart);
 pub(super) const SLASHES: Token = Token::line("//");
 pub(super) const SLASHES_DOC: Token = Token::line("///").doc();
 pub(super) const STARS: Token = Token::block("/*", "*/");
@@ -21,7 +20,7 @@ pub(super) const CHAR: Token = Token::char();
 pub(super) const CHAR_OR_PRIME: Token = Token::char_or_prime();
 
 const TEMPLATE: Token = BACKTICK.escape(b'\\').hole("${", b'}');
-const REGEX: Token = Token::regex(&[
+pub(super) const REGEX: Token = Token::regex(&[
     "return",
     "typeof",
     "instanceof",
@@ -54,11 +53,13 @@ pub(super) const CPP: &[Token] = &[
 ];
 pub(super) const C_LIKE: &[Token] = &[SLASHES, STARS, DOUBLE];
 pub(super) const C_QUOTES: &[Token] = &[SLASHES, STARS, DOUBLE, SINGLE];
-pub(super) const JS: &[Token] =
-    &[SHEBANG, STARS_DOC, SLASHES, STARS, TEMPLATE, DOUBLE, SINGLE, REGEX];
+pub(super) const JS: &[Token] = &[STARS_DOC, SLASHES, STARS, TEMPLATE, DOUBLE, SINGLE, REGEX];
 /// Text between tags may hold a lone quote.
 pub(super) const JSX: &[Token] =
-    &[SHEBANG, STARS_DOC, SLASHES, STARS, TEMPLATE, DOUBLE.lenient(), SINGLE.lenient(), REGEX];
+    &[STARS_DOC, SLASHES, STARS, TEMPLATE, DOUBLE.lenient(), SINGLE.lenient(), REGEX];
+
+pub(super) const GLIMMER: &[Token] =
+    &[HTML_COMMENT, STARS_DOC, SLASHES, STARS, TEMPLATE, DOUBLE.lenient(), SINGLE.lenient(), REGEX];
 
 pub(super) const HASH_ONLY: &[Token] = &[HASH];
 pub(super) const HASH_QUOTES: &[Token] = &[HASH, DOUBLE, SINGLE];

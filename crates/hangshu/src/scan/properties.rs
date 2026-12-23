@@ -27,6 +27,8 @@ fn comments(language: Language, token: &Token, pieces: &mut Vec<Piece>) {
         Shape::Line => {
             let text = decoys(language, &["\\"]);
             pieces.push((format!("{open} {text} z\n"), vec![Comment]));
+            // Where this is no comment, what follows it is not hidden.
+            let text = if token.at == At::Anywhere { text } else { String::new() };
             pieces.push((format!("x {open} {text} z\n"), vec![Code]));
         }
         Shape::Block { close, nest } => {

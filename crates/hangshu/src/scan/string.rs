@@ -90,7 +90,8 @@ impl<S: Sink> Scan<'_, S> {
 
     /// Whether a string starting at `at` is a statement of its own, so documentation.
     fn is_statement(&self, at: usize) -> bool {
-        let continues = self.last.checked_sub(1).is_some_and(|last| self.source[last] == b'\\');
+        let continues =
+            self.last.checked_sub(1).is_some_and(|last| b"\\=".contains(&self.source[last]));
         self.brackets == 0 && !continues && self.ink(self.line_start, at).is_none()
     }
 
