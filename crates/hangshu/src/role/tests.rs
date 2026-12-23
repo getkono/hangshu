@@ -43,6 +43,8 @@ fn rust_items_with_their_attributes_and_comments() {
         "// Header.\n\n#[cfg(test)]\nfn a() {}\nfn b() {} // tail\n#[test]\nfn c() {}\n",
         [3, 4, 6, 7],
     );
+    tests("fn a() {}\n// b\n\n/// Docs.\n\n#[test]\nfn b() {}\n", 4..=7);
+    tests("#[test]\nfn a() -> B<{ C }> {\n    d\n}\nfn e() {}\n", 1..=4);
     tests("#[cfg(test)]\n// The tests.\n/* block */\nmod tests {}\n", 1..=4);
     tests("impl S {\n    fn a(&self) {}\n\n    #[cfg(test)]\n    fn b(&self) {}\n}\n", 4..=5);
     tests("mod m {\n    //! Docs.\n    #[cfg(test)]\n    fn a() {}\n}\n", 3..=4);
@@ -100,7 +102,7 @@ fn blocks_of_other_languages() {
 
 #[test]
 fn a_test_module_in_another_file_names_it() {
-    let modules = |path, text| report(path, text).test_modules;
+    let modules = |path: &str, text: &str| report(path, text).test_modules;
     let both = |path: &str| vec![PathBuf::from(format!("{path}.rs")), PathBuf::from(path)];
     assert_eq!(modules("src/lib.rs", "#[cfg(test)]\nmod tests;\nmod a;\n"), both("src/tests"));
     assert_eq!(
@@ -108,7 +110,23 @@ fn a_test_module_in_another_file_names_it() {
         both("src/ui/view/tests")
     );
     assert_eq!(modules("src/ui/mod.rs", "#[cfg(test)]\nmod r#async;\n"), both("src/ui/async"));
-    for text in ["#[cfg(test)]\nmod tests {}\n", "#[cfg(test)]\n#[path = \"x.rs\"]\nmod tests;\n"] {
+    assert_eq!(modules("src/bin/x.rs", "#[cfg(test)]\nmod tests;\n"), both("src/bin/tests"));
+    let nested = "mod a {\n    pub(crate) mod b {\n        #[cfg(test)]\n        mod c;\n    }\n    mod d;\n}\n";
+    assert_eq!(modules("src/lib.rs", nested), both("src/a/b/c"));
+    assert_eq!(modules("src/x.rs", nested), both("src/x/a/b/c"));
+    let helpers = "#[cfg(test)]\nmod tests {\n    mod helpers;\n    fn a() { b; }\n}\nmod c;\n";
+    assert_eq!(modules("src/lib.rs", helpers), both("src/tests/helpers"));
+    assert_eq!(modules("src/a.rs", "#![cfg(test)]\nmod b;\n"), both("src/a/b"));
+    let elsewhere = |path: &str, at: &str| {
+        modules(path, &format!("#[cfg(test)]\n#[path = \"{at}\"]\nmod tests;\n"))
+    };
+    assert_eq!(elsewhere("src/a.rs", "a_tests.rs"), [Path::new("src/a_tests.rs")]);
+    assert_eq!(elsewhere("src/a.rs", "../checks/a.rs"), [Path::new("checks/a.rs")]);
+    assert_eq!(elsewhere("a.rs", "../b.rs"), [Path::new("../b.rs")]);
+    assert_eq!(elsewhere("src/a.rs", "t/mod.rs"), ["src/t/mod.rs", "src/t"].map(Path::new));
+    let inside = "#[cfg(test)]\nmod tests {\n    #[path = \"b.rs\"]\n    mod a;\n}\n";
+    assert_eq!(modules("src/lib.rs", inside), [Path::new("src/tests/b.rs")]);
+    for text in ["#[cfg(test)]\nmod tests {}\n", "mod tests;\n", "#[cfg(test)]\nuse a::mod_b;\n"] {
         assert!(modules("src/lib.rs", text).is_empty(), "{text}");
     }
 }

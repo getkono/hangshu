@@ -1,6 +1,6 @@
 //! Finds the items that syntax marks as tests, in source whose strings and comments are blanked.
 
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 
 use memchr::memmem;
 
@@ -75,10 +75,21 @@ struct Source<'a> {
 }
 
 /// Attributes seen since the last item.
+#[derive(Default)]
 struct Pending {
     start: usize,
     roles: Roles,
-    elsewhere: bool,
+    /// The value of `#[path = "…"]`.
+    path: Option<String>,
+}
+
+/// An open brace.
+struct Scope {
+    /// Where the item it belongs to started.
+    start: usize,
+    /// The name of the module it opens.
+    module: Option<String>,
+    test: bool,
 }
 
 impl<'a> Source<'a> {
@@ -95,14 +106,22 @@ impl<'a> Source<'a> {
     /// The lines from `start` to `end`, with the comments directly above them.
     fn region(&self, start: usize, end: usize, roles: Roles) -> Region {
         let mut first = self.line(start);
-        while first > 1 {
-            let above = self.facts[first - 2];
-            let line = self.text[self.starts[first - 2]..].trim_ascii_start();
+        let mut above = first;
+        while above > 1 {
+            above -= 1;
+            let facts = self.facts[above - 1];
+            let line = self.text[self.starts[above - 1]..].trim_ascii_start();
             let about_parent = line.starts_with(b"//!") || line.starts_with(b"/*!");
-            if !above.has(Facts::COMMENT) || above.has(Facts::CODE) || about_parent {
+            // Documentation belongs to the item even with blank lines between.
+            if facts.has(Facts::COMMENT)
+                && !facts.has(Facts::CODE)
+                && !about_parent
+                && (first == above + 1 || facts.has(Facts::DOC))
+            {
+                first = above;
+            } else if !facts.has(Facts::BLANK) {
                 break;
             }
-            first -= 1;
         }
         let number = |line| u32::try_from(line).unwrap_or(u32::MAX);
         Region { first: number(first), last: number(self.line(end)), roles }
@@ -134,9 +153,10 @@ impl<'a> Source<'a> {
     fn rust(&self, path: &Path, found: &mut Found) {
         let mut at = 0;
         let mut pending: Option<Pending> = None;
-        // Where the item around each open brace started, and where the current one did.
-        let mut around: Vec<usize> = Vec::new();
-        let mut item = 0;
+        let mut around: Vec<Scope> = Vec::new();
+        // Where the current item starts, with its attributes and without, and what those say.
+        let (mut item, mut head) = (0, 0);
+        let mut said = Pending::default();
         while at < self.code.len() {
             at = self.skip_space(at);
             let Some(&byte) = self.code.get(at) else { break };
@@ -149,16 +169,18 @@ impl<'a> Source<'a> {
                 let body = String::from_utf8_lossy(&self.code[bracket + 1..end]);
                 let roles = attribute::roles(&body);
                 if !inner {
-                    let from = pending.get_or_insert(Pending {
-                        start: at,
-                        roles: Roles::NONE,
-                        elsewhere: false,
-                    });
+                    let from =
+                        pending.get_or_insert_with(|| Pending { start: at, ..Pending::default() });
                     from.roles |= roles;
-                    from.elsewhere |= attribute::is_path(&body);
+                    if attribute::is_path(&body) {
+                        let body = String::from_utf8_lossy(&self.text[bracket + 1..end]);
+                        from.path = body.split('"').nth(1).map(str::to_owned);
+                    }
                 } else if roles.has(Roles::TEST) {
-                    match around.last() {
-                        Some(&start) => {
+                    match around.last_mut() {
+                        Some(scope) => {
+                            scope.test = true;
+                            let start = scope.start;
                             let open = start
                                 + self.code[start..].iter().position(|&b| b == b'{').unwrap_or(0);
                             let end = self.matching(open).unwrap_or(self.code.len() - 1);
@@ -171,36 +193,48 @@ impl<'a> Source<'a> {
                 continue;
             }
             if let Some(attributes) = pending.take() {
-                item = attributes.start;
+                (item, head) = (attributes.start, at);
                 if !attributes.roles.is_empty()
                     && let Some(end) = self.item_end(at)
                 {
-                    found.regions.push(self.region(attributes.start, end, attributes.roles));
-                    if around.is_empty()
-                        && attributes.roles.has(Roles::TEST)
-                        && !attributes.elsewhere
-                    {
-                        self.module(at, end, path, found);
-                    }
+                    found.regions.push(self.region(item, end, attributes.roles));
                 }
+                said = attributes;
             }
+            let is_test = || {
+                found.whole.has(Roles::TEST)
+                    || said.roles.has(Roles::TEST)
+                    || around.last().is_some_and(|scope| scope.test)
+            };
             match byte {
                 b'{' => {
-                    around.push(item);
-                    item = at + 1;
+                    let module = module_name(&self.code[head..at]);
+                    let test = is_test();
+                    around.push(Scope { start: item, module, test });
                 }
                 b'}' => {
                     around.pop();
-                    item = at + 1;
                 }
-                b';' => item = at + 1,
+                b';' => {
+                    if is_test()
+                        && let Some(name) = module_name(&self.code[head..at])
+                    {
+                        let inside = around.iter().filter_map(|scope| scope.module.as_deref());
+                        let at = module_files(path, inside, &name, said.path.as_deref());
+                        found.test_modules.extend(at);
+                    }
+                }
                 _ => {
-                    item = if self.code[item..at].trim_ascii().is_empty() { at } else { item };
+                    if self.code[item..at].trim_ascii().is_empty() {
+                        (item, head) = (at, at);
+                    }
                     at += self.word(at).len().max(1);
                     continue;
                 }
             }
             at += 1;
+            (item, head) = (at, at);
+            said = Pending::default();
         }
     }
 
@@ -263,7 +297,11 @@ impl<'a> Source<'a> {
         while next < self.code.len() {
             match self.code[next] {
                 b';' => return Some(next),
-                b'{' if !ends_at_semicolon => return self.matching(next),
+                b'{' if !ends_at_semicolon
+                    && !self.code[..next].trim_ascii_end().ends_with(b"<") =>
+                {
+                    return self.matching(next);
+                }
                 b'(' | b'[' | b'{' => next = self.matching(next)?,
                 b')' | b']' | b'}' => return None,
                 _ => {}
@@ -271,26 +309,6 @@ impl<'a> Source<'a> {
             next += 1;
         }
         None
-    }
-
-    /// Records where `mod name;` keeps its source.
-    fn module(&self, at: usize, end: usize, path: &Path, found: &mut Found) {
-        let declaration = String::from_utf8_lossy(&self.code[at..end]);
-        let mut words = declaration.split_whitespace().skip_while(|word| *word != "mod");
-        let (Some(_), Some(name), None, b';') =
-            (words.next(), words.next(), words.next(), self.code[end])
-        else {
-            return;
-        };
-        let name = name.strip_prefix("r#").unwrap_or(name);
-        let mut directory = path.parent().unwrap_or(Path::new("")).to_path_buf();
-        if let Some(stem) =
-            path.file_stem().filter(|stem| !["mod", "lib", "main"].iter().any(|m| stem == m))
-        {
-            directory.push(stem);
-        }
-        found.test_modules.push(directory.join(format!("{name}.rs")));
-        found.test_modules.push(directory.join(name));
     }
 
     fn blocks(&self, keyword: &str, found: &mut Found) {
@@ -316,4 +334,67 @@ impl<'a> Source<'a> {
             }
         }
     }
+}
+
+/// The name in `mod name` or `pub(…) mod name`.
+fn module_name(declaration: &[u8]) -> Option<String> {
+    let declaration = String::from_utf8_lossy(declaration);
+    let mut words = declaration.rsplit(|c: char| c.is_whitespace() || c == ')');
+    let name = words.by_ref().find(|word| !word.is_empty())?;
+    let keyword = words.find(|word| !word.is_empty())?;
+    (keyword == "mod").then(|| name.strip_prefix("r#").unwrap_or(name).to_owned())
+}
+
+/// Where `mod name;` in the file at `path`, within the modules `inside`, keeps its source.
+fn module_files<'n>(
+    path: &Path,
+    inside: impl Iterator<Item = &'n str>,
+    name: &str,
+    elsewhere: Option<&str>,
+) -> Vec<PathBuf> {
+    let beside = path.parent().unwrap_or(Path::new(""));
+    let mut inside = inside.peekable();
+    let is_nested = inside.peek().is_some();
+    let stem = path.file_stem().filter(|_| !owns_directory(path));
+    let below =
+        beside.join(stem.map_or(Path::new(""), Path::new)).join(inside.collect::<PathBuf>());
+    match elsewhere {
+        Some(elsewhere) => {
+            let file = normal(&if is_nested { below } else { beside.into() }.join(elsewhere));
+            let is_mod = file.file_name().is_some_and(|name| name == "mod.rs");
+            // Its own modules are beside it, unless that is where this file is too.
+            let modules = file.parent().filter(|modules| is_mod && *modules != beside);
+            let modules = modules.map(Path::to_owned);
+            std::iter::once(file).chain(modules).collect()
+        }
+        None => vec![below.join(format!("{name}.rs")), below.join(name)],
+    }
+}
+
+/// Whether the modules a file declares are beside it, not in a directory of its name.
+fn owns_directory(path: &Path) -> bool {
+    let named = ["mod.rs", "lib.rs", "main.rs", "build.rs"];
+    let beside = path.parent().unwrap_or(Path::new(""));
+    let is_target = ["tests", "examples", "benches"].iter().any(|name| beside.ends_with(name))
+        && beside.iter().all(|part| part != "src");
+    named.iter().any(|name| path.file_name() == Some(name.as_ref()))
+        || is_target
+        || beside.ends_with("src/bin")
+}
+
+/// `path` without `.` and `..`, as far as its text allows.
+fn normal(path: &Path) -> PathBuf {
+    let mut normal = PathBuf::new();
+    for part in path.components() {
+        match part {
+            Component::CurDir => {}
+            Component::ParentDir
+                if matches!(normal.components().next_back(), Some(Component::Normal(_))) =>
+            {
+                normal.pop();
+            }
+            part => normal.push(part),
+        }
+    }
+    normal
 }

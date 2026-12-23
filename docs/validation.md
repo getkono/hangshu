@@ -58,10 +58,10 @@ The same run checks these against labels others gave:
 - Of 1,828 more of Linguist's samples, in languages hangshu does not know, 355 are taken for another
   language, as `.m` files in M are for MATLAB. [All of them](../validation/results/detection.tsv).
 
-Test code was compared once with `syn`, a Rust parser, on 11,893 files of published crates: 5,259,640 lines, of
-which `syn` finds 687,042 to be tests. hangshu missed 3 of those, and marked 9,578 more. The ones we looked at
-were tests inside macros, which `syn` does not look into. For other languages, test code is told by path
-and by annotation, and has not been measured.
+Test code was compared, by hand, with `syn`, a Rust parser, on 12,306 files of published crates: 5,346,212
+lines, of which `syn` finds 717,124 to be tests. hangshu marked all of those, and 9,341 more. The ones we looked
+at were tests inside macros, which `syn` does not look into. Two faults were fixed on the way. For other
+languages, test code is told by path and by annotation, and has not been measured.
 
 ## Tests, on every commit
 
