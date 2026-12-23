@@ -43,7 +43,7 @@ fn subsets_say_where_docs_and_blanks_sit() {
     assert_eq!(of(Facts::CODE), Counts { code: 3, ..Counts::default() });
     assert_eq!(of(Facts::COMMENT), Counts { comments: 3, ..Counts::default() });
     assert_eq!(of(Facts::COMMENT | Facts::DOC), docs);
-    assert_eq!(of(Facts::STRING | Facts::DOC), docs);
+    assert_eq!(of(Facts::STRING | Facts::DOC), Counts { docstrings: 3, ..docs });
     assert_eq!(of(Facts::BLANK), blank);
     let in_comment = Counts { blanks_in_comments: 3, ..blank };
     assert_eq!(of(Facts::BLANK | Facts::COMMENT), in_comment);
@@ -59,6 +59,7 @@ fn counts_sum_field_by_field() {
         comments: 2,
         blanks: 3,
         docs: 4,
+        docstrings: 7,
         blanks_in_comments: 5,
         blanks_in_strings: 6,
     };
@@ -67,6 +68,7 @@ fn counts_sum_field_by_field() {
         comments: 4,
         blanks: 6,
         docs: 8,
+        docstrings: 14,
         blanks_in_comments: 10,
         blanks_in_strings: 12,
     };

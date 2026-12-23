@@ -13,6 +13,8 @@ pub struct Counts {
     pub blanks: u64,
     /// The part of `comments` that is documentation.
     pub docs: u64,
+    /// The part of `docs` that is docstrings rather than doc comments.
+    pub docstrings: u64,
     /// The part of `blanks` inside a comment or documentation.
     pub blanks_in_comments: u64,
     /// The part of `blanks` inside any other string.
@@ -32,6 +34,9 @@ impl Counts {
                 self.comments += lines;
                 if facts.has(Facts::DOC) {
                     self.docs += lines;
+                    if facts.has(Facts::STRING) && !facts.has(Facts::COMMENT) {
+                        self.docstrings += lines;
+                    }
                 }
             }
             Kind::Blank => {
@@ -52,6 +57,7 @@ impl std::ops::AddAssign for Counts {
         self.comments += other.comments;
         self.blanks += other.blanks;
         self.docs += other.docs;
+        self.docstrings += other.docstrings;
         self.blanks_in_comments += other.blanks_in_comments;
         self.blanks_in_strings += other.blanks_in_strings;
     }
