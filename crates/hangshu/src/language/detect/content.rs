@@ -316,25 +316,26 @@ pub(super) fn settle(
     if let Some(language) = run_by.filter(is_candidate) {
         return language.into();
     }
+    // What each candidate's lines start with, and how much that says.
+    let telling = |name| TELLING.iter().filter(move |(of, _)| *of == name).map(|(_, s)| (*s, 1000));
+    let starts = contest.candidates.iter().map(|(name, starts)| {
+        telling(*name).chain(starts.iter().map(|start| (*start, 1))).collect::<Vec<_>>()
+    });
+    let starts: Vec<_> = starts.collect();
     let mut first = [false; 256];
-    for start in contest.candidates.iter().flat_map(|(_, starts)| *starts) {
+    for (start, _) in starts.iter().flatten() {
         first[usize::from(start.as_bytes()[0])] = true;
     }
-    let mut scores = vec![0u32; contest.candidates.len()];
+    let mut scores = vec![0u32; starts.len()];
     let text = &text[..text.len().min(WINDOW)];
     let newlines = memchr::memchr_iter(b'\n', text).map(|at| at + 1);
     for from in std::iter::once(0).chain(newlines) {
         let line = text[from..].trim_ascii_start();
-        if !line.first().is_some_and(|&byte| first[usize::from(byte)]) {
-            continue;
-        }
-        // Compared in place, as few match past the first byte or two.
-        let starts_line = |start: &&str| {
-            start.len() <= line.len() && start.bytes().zip(line).all(|(a, &b)| a == b)
-        };
-        for ((name, starts), score) in contest.candidates.iter().zip(&mut scores) {
-            let telling = TELLING.iter().any(|(of, start)| of == name && starts_line(start));
-            *score += if telling { 1000 } else { u32::from(starts.iter().any(starts_line)) };
+        let Some(&byte) = line.first().filter(|&&byte| first[usize::from(byte)]) else { continue };
+        for (starts, score) in starts.iter().zip(&mut scores) {
+            let mut starts = starts.iter().filter(|(start, _)| start.as_bytes()[0] == byte);
+            *score +=
+                starts.find(|(s, _)| line.starts_with(s.as_bytes())).map_or(0, |found| found.1);
         }
     }
     let best = scores.iter().copied().max().unwrap_or(0);
