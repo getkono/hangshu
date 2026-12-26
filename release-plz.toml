@@ -1,7 +1,6 @@
 # Merging the release pull request publishes; nothing else does.
 [workspace]
 release_always = false
-features_always_increment_minor = true # until 0.1.0 is out
 
 [[package]]
 name = "hangshu"
