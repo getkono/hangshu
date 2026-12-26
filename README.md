@@ -2,8 +2,8 @@
 
 [![HAI Scale: A2 — Almost fully automated](https://haiscale.amolven.com/badge/A2.svg)](https://haiscale.amolven.com/A2/)
 
-Counts lines of code, comments and blanks in [over 350 languages](docs/languages.md). A Rust library,
-and a command built on it.
+hangshu counts lines of code, comments and blanks in [over 350 languages](docs/languages.md). It is a
+Rust library and a command-line tool built on it.
 
 ```console
 $ hangshu --tests --compact --sort lines cpython
@@ -18,15 +18,45 @@ C Header                  613   298762   252864     16688   29210       0
 Total                    4698  2719653  1654726    660939  403988  714669
 ```
 
-- Every line is counted once, so the numbers add up, embedded languages included.
-- Each line can be inspected: its kind, its language, and whether it is test code.
-- What cannot be read with certainty is [reported](docs/counting.md), not hidden.
-- [Three to four times as fast](docs/performance.md) as tokei on large C and Python trees.
+- Every line is counted exactly once, including embedded languages, so the totals always add up.
+- You can inspect any line to see its kind, its language and whether it is test code.
+- Files that cannot be counted with certainty are [reported](docs/counting.md), not hidden.
+- It is [three to four times as fast](docs/performance.md) as tokei on large C and Python trees.
+
+## Install
+
+The package is called `hangshu-cli`, and the command it installs is `hangshu`.
+
+With [cargo-binstall](https://github.com/cargo-bins/cargo-binstall), which downloads a prebuilt binary:
+
+```sh
+cargo binstall hangshu-cli
+```
+
+From source, with Rust 1.92 or later:
+
+```sh
+cargo install hangshu-cli --locked
+```
+
+## Usage
+
+```sh
+hangshu                      # count the current directory
+hangshu src --files          # show each file in src
+hangshu --lines src/main.rs  # show how each line was counted
+hangshu --format json        # or jsonl, or csv
+
+# count only the files Git tracks
+git ls-files -z | hangshu --files-from - -0
+```
+
+`hangshu --help` lists every option.
 
 ## Library
 
-```toml
-hangshu = "0.1"
+```sh
+cargo add hangshu
 ```
 
 ```rust
@@ -48,33 +78,33 @@ println!("{} lines in {} files", tree.counts().lines(), tree.files.len());
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-Without its default feature `walk`, the library counts bytes you hand it and depends on `memchr`
-alone. The feature `serde` serializes what it returns.
-
-## Command
-
-```sh
-cargo install hangshu-cli   # or cargo binstall, or a binary from the releases
-
-hangshu src
-git ls-files -z | hangshu --files-from - -0 --format csv
-```
+The default feature, `walk`, finds and counts the files in a directory. Without it, the library counts
+only the bytes you pass in, and its one dependency is `memchr`. The `serde` feature makes the results
+serializable.
 
 ## Out of scope
 
-- Git revisions and diffs: check out what you want counted.
-- Keyword and complexity counts: they need a parser.
-- Badges and HTML reports: build them from `--format json`.
-- An MCP server or history database: other programs can run this one.
+hangshu leaves these to other tools:
 
-## More
+- Git revisions and diffs. Check out the revision you want to count.
+- Keyword and complexity counts, which need a parser.
+- Badges and HTML reports, which you can build from `--format json`.
+- An MCP server or a history database. Other programs can run hangshu instead.
 
-[Languages](docs/languages.md) · [How lines count](docs/counting.md) ·
-[Performance](docs/performance.md) · [Validation](docs/validation.md)
+## Documentation
 
-Contributions are welcome, languages above all: one is a row in `crates/hangshu/src/language/table`.
-`mise run check` runs every gate.
+- [Supported languages](docs/languages.md)
+- [How lines are counted](docs/counting.md)
+- [Performance](docs/performance.md)
+- [Validation](docs/validation.md)
 
-Licensed under MIT or Apache-2.0, at your choice. Many language definitions derive from
+## Contributing
+
+Contributions are welcome, especially new languages: each is one row in
+`crates/hangshu/src/language/table`. Run `mise run check` before you submit a change.
+
+## License
+
+Licensed under either MIT or Apache-2.0, at your option. Many language definitions derive from
 [tokei](https://github.com/XAMPPRocky/tokei), and many file names from
-[Linguist](https://github.com/github-linguist/linguist): [their notices](LICENSE-THIRD-PARTY).
+[Linguist](https://github.com/github-linguist/linguist). See [their notices](LICENSE-THIRD-PARTY).
