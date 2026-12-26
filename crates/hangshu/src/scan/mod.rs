@@ -20,6 +20,12 @@ use crate::{Facts, Issue, Language, Registry, simd::Masks};
 pub(crate) trait Sink {
     fn line(&mut self, language: Language, facts: Facts);
     fn issue(&mut self, issue: Issue);
+    /// How many of the next lines may come through [`Sink::run`], out of order.
+    fn takes(&mut self) -> u32 {
+        0
+    }
+    /// `inked` lines that hold `facts`, and `blank` ones, among each other.
+    fn run(&mut self, _language: Language, _facts: Facts, _inked: u32, _blank: u32) {}
     /// `at` is a comment, or the inside of a string or character literal.
     fn hidden(&mut self, _at: std::ops::Range<usize>) {}
 }

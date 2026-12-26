@@ -1,9 +1,11 @@
 //! Sources assembled from each language's own definition, so what every line is comes for free.
 
+use std::collections::HashMap;
+
 use proptest::prelude::*;
 
 use crate::{
-    Counter, Kind, Language, Registry, Token,
+    Counter, Counts, Kind, Language, Registry, Rule, Token,
     language::{At, Escape, Mode, Shape},
 };
 use Kind::{Blank, Code, Comment};
@@ -137,6 +139,7 @@ proptest! {
         const NOISE: &[&str] = &[
             "\n", "\r\n", "\n\n", " ", "\t", "\\", "<<A", "\nA\n", "```rust\n", "\n```", "---\n", "{", "}",
             "<script lang=ts>", "</script>", "\u{a0}", "#[cfg(test)]", "mod a", "test", "(", ")", "[", "]",
+            "    plain(text)\n", " \t \n", "a line that alone is longer than the block of bytes that is read at once\n", "\u{3000}\n",
             "\"cells\": [{\"cell_type\": \"code\", \"source\": [\n", "\"a\\n\",\n",
         ];
         for language in Registry::builtin().languages() {
@@ -154,7 +157,14 @@ proptest! {
             let newlines = source.split(|&byte| byte == b'\n').count() - 1;
             let physical = newlines + usize::from(source.last().is_some_and(|&byte| byte != b'\n'));
             prop_assert_eq!(kinds(language, &source).len(), physical, "{}\n{:?}", language, source);
-            prop_assert_eq!(Counter::new().count_as(language, &source).counts().lines(), physical as u64);
+            let report = Counter::new().count_as(language, &source);
+            prop_assert_eq!(report.counts().lines(), physical as u64);
+            let mut parts = HashMap::<_, Counts>::new();
+            Counter::new().scan(language, &source, |line| {
+                parts.entry((line.language.name(), line.roles)).or_default().add(line.facts, 1, Rule::DEFAULT);
+            });
+            let runs: HashMap<_, _> = report.parts().map(|(of, roles, counts)| ((of.name(), roles), counts)).collect();
+            prop_assert_eq!(runs, parts, "in runs, then line by line: {}\n{:?}", language, source);
         }
     }
 }

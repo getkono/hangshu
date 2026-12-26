@@ -25,13 +25,22 @@ pub(crate) struct Found {
     pub(crate) lines: Vec<Roles>,
     pub(crate) generated: Option<Generated>,
     pub(crate) test_modules: Vec<PathBuf>,
-    pub(crate) issues: Vec<Issue>,
 }
 
 impl Found {
     pub(crate) fn roles(&self, line: u32) -> Roles {
         let roles = self.lines.get(line as usize - 1);
         roles.map_or(self.whole, |&roles| self.whole | roles)
+    }
+
+    /// The last line of those from `line` on that all have its roles.
+    pub(crate) fn same_until(&self, line: u32) -> u32 {
+        let lines = self.lines.get(line as usize - 1..).unwrap_or_default();
+        let same = lines.iter().take_while(|&&roles| roles == lines[0]).count();
+        if same == lines.len() && lines.last().is_none_or(|roles| roles.is_empty()) {
+            return u32::MAX;
+        }
+        u32::try_from(line as usize + same - 1).unwrap_or(u32::MAX)
     }
 }
 

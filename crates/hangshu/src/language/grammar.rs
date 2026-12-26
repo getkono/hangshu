@@ -1,5 +1,5 @@
 use super::{
-    Definition, Token,
+    Definition, Mode, Token,
     token::{At, Escape, Shape},
 };
 use crate::simd::ByteSet;
@@ -36,6 +36,9 @@ impl Grammar {
                 events.push(head);
             }
             token.inner_bytes(&mut events);
+        }
+        if definition.mode == Mode::Prose {
+            events.extend(*b"`~");
         }
         for group in &mut groups {
             group.sort_by_key(|token| {

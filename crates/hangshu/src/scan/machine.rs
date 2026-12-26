@@ -237,6 +237,7 @@ impl<'a, S: Sink> Scan<'a, S> {
     /// Scans code to the end of the source or, in a string's hole, to its closing byte.
     pub(super) fn code(&mut self, hole: Option<Hole>) {
         let mut nested = 0u32;
+        self.plain_lines(Facts::CODE);
         let mut from = self.at;
         loop {
             let at = self.next_event(from);
@@ -248,7 +249,10 @@ impl<'a, S: Sink> Scan<'a, S> {
                 self.code_to(at);
                 self.newline(at);
                 self.at = at + 1;
-                self.heredoc_bodies();
+                if !self.bodies.is_empty() {
+                    self.heredoc_bodies();
+                }
+                self.plain_lines(Facts::CODE);
                 from = self.at;
                 continue;
             }
@@ -266,6 +270,72 @@ impl<'a, S: Sink> Scan<'a, S> {
             let consumed = grammar.tokens(byte).iter().any(|token| self.token(token, at));
             from = if consumed { self.at } else { at + 1 };
         }
+    }
+
+    /// Ends the lines before the next event, by arithmetic on whole blocks. Those with ink hold
+    /// `facts`.
+    ///
+    /// It only saves time: line by line gives the same, as `properties` checks.
+    #[inline]
+    pub(super) fn plain_lines(&mut self, facts: Facts) {
+        let Some(first) = self.masks.get(self.at / 64) else { return };
+        let events = first.event & (!0 << (self.at % 64));
+        let is_token_next = events & events.wrapping_neg() & !first.newline != 0;
+        if !is_token_next && self.at == self.line_start && (self.facts | self.open).is_empty() {
+            self.run_of_lines(facts);
+        }
+    }
+
+    #[inline(never)]
+    fn run_of_lines(&mut self, facts: Facts) {
+        let start = self.at;
+        let limit = self.sink.takes();
+        if limit == 0 {
+            return;
+        }
+        let (mut inked, mut blank, mut carry, mut end) = (0, 0, false, start);
+        let mut keep = !0 << (start % 64);
+        for (block, masks) in self.masks.iter().enumerate().skip(start / 64) {
+            let tokens = masks.event & !masks.newline & keep;
+            let before = keep & tokens.wrapping_sub(1) & !tokens;
+            let newlines = masks.newline & before;
+            let ends = newlines.count_ones();
+            let bytes = block * 64..self.source.len().min(block * 64 + 64);
+            if inked + blank + ends > limit || self.wide && !self.source[bytes].is_ascii() {
+                break;
+            }
+            // Added to ones everywhere but at newlines, ink carries to the end of its line.
+            let (sum, over) = (!newlines).overflowing_add(masks.ink & before);
+            let (sum, more) = sum.overflowing_add(u64::from(carry));
+            carry = over || more;
+            let with_ink = (sum & newlines).count_ones();
+            inked += with_ink;
+            blank += ends - with_ink;
+            if ends > 0 {
+                end = block * 64 + 64 - newlines.leading_zeros() as usize;
+            }
+            if tokens != 0 {
+                break;
+            }
+            keep = !0;
+        }
+        if end == start {
+            return;
+        }
+        if self.grammar.docstrings {
+            while self.at < end {
+                let newline = self.next_newline(self.at);
+                self.count_brackets(newline);
+                self.at = newline + 1;
+            }
+        }
+        if let Some(last) = self.ink(start, end) {
+            self.last = last + 1;
+        }
+        self.sink.run(self.language, facts, inked, blank);
+        self.line += inked + blank;
+        self.line_start = end;
+        self.at = end;
     }
 
     /// Consumes `token` if it starts at `at`.

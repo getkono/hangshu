@@ -6,8 +6,8 @@ use std::sync::{
 use std::{borrow::Cow, cell::RefCell, path::Path};
 
 use crate::{
-    Detection, Encoding, Facts, FileReport, Issue, Kind, Language, Line, Registry, Roles, Rule,
-    Skip, decode,
+    Detection, Encoding, Facts, FileReport, Issue, Language, Line, Registry, Roles, Rule, Skip,
+    decode,
     language::Mode,
     report::Tally,
     role,
@@ -125,9 +125,8 @@ impl Counter {
         let cells = self.cells(detection.language, &text.bytes).flatten();
         let mut rows =
             cells.as_ref().map_or(&*text.bytes, |cells| &cells.text).split(|&byte| byte == b'\n');
-        Ok(self.report(detection, path, path, &text, |line| {
-            each(line, rows.next().unwrap_or_default());
-        }))
+        let mut each = |line| each(line, rows.next().unwrap_or_default());
+        Ok(self.report(detection, path, path, &text, Some(&mut each)))
     }
 
     /// As [`Counter::count`], where `below` is the part of `path` that says what the file is for.
@@ -139,7 +138,7 @@ impl Counter {
     ) -> Result<FileReport, Skip> {
         let text = decode::decode(bytes).ok_or(Skip::Binary)?;
         let detection = self.registry.detect(path, &text.bytes).ok_or(Skip::Unrecognized)?;
-        Ok(self.report(detection, path, below, &text, |_| {}))
+        Ok(self.report(detection, path, below, &text, None))
     }
 
     /// The languages it counts.
@@ -154,14 +153,21 @@ impl Counter {
             encoding: Encoding::Utf8,
             valid: false,
         });
-        self.report(language.into(), Path::new(""), Path::new(""), &text, |_| {})
+        self.report(language.into(), Path::new(""), Path::new(""), &text, None)
     }
 
     /// Calls `each` for every line of `text` in order, and returns the issues found.
     ///
     /// `text` is taken as UTF-8, and roles come from the text alone.
-    pub fn scan(&self, language: Language, text: &[u8], each: impl FnMut(Line)) -> Vec<Issue> {
-        self.scan_as(language, Path::new(""), Path::new(""), text, each).issues
+    pub fn scan(&self, language: Language, text: &[u8], mut each: impl FnMut(Line)) -> Vec<Issue> {
+        let found = self.find(language, Path::new(""), Path::new(""), text);
+        let mut lines = Tallied::new(&found);
+        self.run(
+            language,
+            text,
+            &mut Inspected { rule: self.rule, lines: &mut lines, each: &mut each },
+        );
+        lines.issues
     }
 
     #[cfg(feature = "walk")]
@@ -174,25 +180,16 @@ impl Counter {
         self.cancelled.as_ref().is_some_and(|flag| flag.load(Ordering::Relaxed))
     }
 
-    fn scan_as(
-        &self,
-        language: Language,
-        path: &Path,
-        below: &Path,
-        text: &[u8],
-        mut each: impl FnMut(Line),
-    ) -> role::Found {
-        let mut found = role::Found::default();
-        if self.roles {
-            found = role::find(language, path, below, text, |sink| self.run(language, text, sink));
-            if found.generated.is_some() {
-                found.whole |= Roles::GENERATED;
-            }
+    /// What `text` and its path say about it, before any line is counted.
+    fn find(&self, language: Language, path: &Path, below: &Path, text: &[u8]) -> role::Found {
+        if !self.roles {
+            return role::Found::default();
         }
-        let mut lines =
-            Lines { counter: self, found: &found, number: 0, issues: Vec::new(), each: &mut each };
-        self.run(language, text, &mut lines);
-        found.issues = lines.issues;
+        let mut found =
+            role::find(language, path, below, text, |sink| self.run(language, text, sink));
+        if found.generated.is_some() {
+            found.whole |= Roles::GENERATED;
+        }
         found
     }
 
@@ -222,32 +219,20 @@ impl Counter {
         path: &Path,
         below: &Path,
         text: &decode::Text<'_>,
-        mut each: impl FnMut(Line),
+        each: Option<&mut dyn FnMut(Line)>,
     ) -> FileReport {
         let Detection { language, candidates } = detection;
-        let mut tally = Tally::default();
-        let mut run = None;
-        let mut histogram = [0u32; 64];
-        let mut flush = |run: Option<(Language, Roles)>, histogram: &mut [u32; 64]| {
-            let Some((language, roles)) = run else { return };
-            for (facts, lines) in (0u8..).zip(histogram).filter(|(_, lines)| **lines > 0) {
-                tally.add(
-                    language,
-                    roles,
-                    Facts::from_bits(facts),
-                    u64::from(std::mem::take(lines)),
-                );
+        let found = self.find(language, path, below, &text.bytes);
+        let mut lines = Tallied::new(&found);
+        match each {
+            None => self.run(language, &text.bytes, &mut lines),
+            Some(each) => {
+                let mut lines = Inspected { rule: self.rule, lines: &mut lines, each };
+                self.run(language, &text.bytes, &mut lines);
             }
-        };
-        let found = self.scan_as(language, path, below, &text.bytes, |line| {
-            if run != Some((line.language, line.roles)) {
-                flush(run.replace((line.language, line.roles)), &mut histogram);
-            }
-            histogram[usize::from(line.facts.bits())] += 1;
-            each(line);
-        });
-        flush(run, &mut histogram);
-        let mut issues = found.issues;
+        }
+        lines.flush();
+        let Tallied { tally, mut issues, .. } = lines;
         if !text.valid {
             issues.push(Issue::InvalidEncoding);
         }
@@ -267,23 +252,99 @@ impl Counter {
     }
 }
 
-struct Lines<'a, F> {
-    counter: &'a Counter,
+/// Adds lines up.
+struct Tallied<'a> {
     found: &'a role::Found,
     number: u32,
+    /// What the lines up to `same_until` are.
+    roles: Roles,
+    same_until: u32,
+    language: Option<Language>,
+    /// Lines of `language` and `roles` not in `tally` yet, by facts.
+    pending: [u32; 64],
+    tally: Tally,
     issues: Vec<Issue>,
-    each: &'a mut F,
 }
 
-impl<F: FnMut(Line)> Sink for Lines<'_, F> {
+impl<'a> Tallied<'a> {
+    fn new(found: &'a role::Found) -> Self {
+        Self {
+            found,
+            number: 0,
+            roles: Roles::NONE,
+            same_until: 0,
+            language: None,
+            pending: [0; 64],
+            tally: Tally::default(),
+            issues: Vec::new(),
+        }
+    }
+
+    fn flush(&mut self) {
+        let Some(language) = self.language else { return };
+        for (facts, lines) in (0u8..).zip(&mut self.pending).filter(|(_, lines)| **lines > 0) {
+            let lines = u64::from(std::mem::take(lines));
+            self.tally.add(language, self.roles, Facts::from_bits(facts), lines);
+        }
+    }
+
+    /// Makes sure that `roles` are those of the next line.
+    fn turn(&mut self) {
+        if self.number >= self.same_until {
+            self.flush();
+            let next = self.number.saturating_add(1);
+            (self.roles, self.same_until) = (self.found.roles(next), self.found.same_until(next));
+        }
+    }
+
+    fn speak(&mut self, language: Language) {
+        if self.language != Some(language) {
+            self.flush();
+            self.language = Some(language);
+        }
+    }
+}
+
+impl Sink for Tallied<'_> {
     fn line(&mut self, language: Language, facts: Facts) {
+        self.turn();
+        self.speak(language);
         self.number += 1;
-        let kind: Kind = self.counter.rule.kind(facts);
-        let roles = self.found.roles(self.number);
-        (self.each)(Line { number: self.number, kind, language, facts, roles });
+        self.pending[usize::from(facts.bits() & 63)] += 1;
     }
 
     fn issue(&mut self, issue: Issue) {
         self.issues.push(issue);
+    }
+
+    fn takes(&mut self) -> u32 {
+        self.turn();
+        self.same_until - self.number
+    }
+
+    fn run(&mut self, language: Language, facts: Facts, inked: u32, blank: u32) {
+        self.speak(language);
+        self.number += inked + blank;
+        self.pending[usize::from(facts.bits() & 63)] += inked;
+        self.pending[usize::from(Facts::BLANK.bits())] += blank;
+    }
+}
+
+/// Shows every line to `each`, in order, once `lines` has it.
+struct Inspected<'a, 'f> {
+    rule: Rule,
+    lines: &'a mut Tallied<'f>,
+    each: &'a mut dyn FnMut(Line),
+}
+
+impl Sink for Inspected<'_, '_> {
+    fn line(&mut self, language: Language, facts: Facts) {
+        self.lines.line(language, facts);
+        let Tallied { number, roles, .. } = *self.lines;
+        (self.each)(Line { number, kind: self.rule.kind(facts), language, facts, roles });
+    }
+
+    fn issue(&mut self, issue: Issue) {
+        self.lines.issue(issue);
     }
 }

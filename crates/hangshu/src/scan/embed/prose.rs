@@ -4,15 +4,21 @@ use crate::{Facts, Issue};
 impl<S: Sink> Scan<'_, S> {
     /// Text all the way through.
     pub(in crate::scan) fn text(&mut self) {
+        self.plain_lines(Facts::COMMENT);
         while self.at < self.source.len() {
             self.text_line(self.next_newline(self.at));
+            self.plain_lines(Facts::COMMENT);
         }
     }
 
     /// Text, whose fenced blocks and front matter are other languages.
     pub(in crate::scan) fn prose(&mut self) {
         self.front_matter();
-        while self.at < self.source.len() {
+        loop {
+            self.plain_lines(Facts::COMMENT);
+            if self.at >= self.source.len() {
+                break;
+            }
             let end = self.next_newline(self.at);
             let fence = Fence::open(&self.source[self.at..end]);
             self.text_line(end);
