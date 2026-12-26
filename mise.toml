@@ -55,3 +55,12 @@ run = [
   "cd validation/corpus && venv/bin/python -I ../compare.py",
   "mise run languages",
 ]
+
+[tasks.bench]
+description = "Time against tokei, mezura and any other builds of hangshu given, on an idle machine"
+usage = 'arg "[builds]" var=#true'
+run = [
+  "cargo test -q --release --locked -p hangshu --lib simd -- --ignored --nocapture",
+  "cargo build -q --release --locked",
+  "python3 -I validation/bench.py ${usage_builds?}",
+]
