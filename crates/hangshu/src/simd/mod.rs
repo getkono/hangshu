@@ -57,6 +57,19 @@ pub(crate) fn classify(source: &[u8], set: &ByteSet, out: &mut Vec<Masks>) -> bo
     dispatch(&[last], set, out) | wide
 }
 
+/// Calls `each` with where in `source` every byte of `set` is.
+pub(crate) fn each_event(source: &[u8], set: &ByteSet, mut each: impl FnMut(usize)) {
+    let mut masks = Vec::new();
+    classify(source, set, &mut masks);
+    for (block, masks) in masks.iter().enumerate() {
+        let mut events = masks.event & !masks.newline;
+        while events != 0 {
+            each(block * 64 + events.trailing_zeros() as usize);
+            events &= events - 1;
+        }
+    }
+}
+
 fn dispatch(blocks: &[[u8; 64]], set: &ByteSet, out: &mut Vec<Masks>) -> bool {
     #[cfg(target_arch = "x86_64")]
     if let Some(wide) = x86_64::classify(blocks, set, out) {

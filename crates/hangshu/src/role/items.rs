@@ -4,8 +4,11 @@ use std::path::{Component, Path, PathBuf};
 
 use memchr::memmem;
 
-use super::{Found, Outline, Region, attribute};
-use crate::{Facts, Roles};
+use super::{Found, Outline, attribute};
+use crate::{
+    Facts, Roles,
+    simd::{self, ByteSet},
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Reader {
@@ -72,6 +75,10 @@ struct Source<'a> {
     facts: &'a [Facts],
     /// Where each line starts.
     starts: Vec<usize>,
+    /// Every bracket that closes, in order, and where.
+    pairs: Vec<(usize, usize)>,
+    /// Every `#`, `;`, `{` and `}`: nothing else ends an item, or says something of one.
+    marks: Vec<usize>,
 }
 
 /// Attributes seen since the last item.
@@ -96,15 +103,35 @@ impl<'a> Source<'a> {
     fn new(outline: &'a Outline, text: &'a [u8]) -> Self {
         let newlines = memchr::memchr_iter(b'\n', text).map(|at| at + 1);
         let starts = std::iter::once(0).chain(newlines).collect();
-        Self { code: &outline.code, text, facts: &outline.lines, starts }
+        let code = &outline.code;
+        let (mut pairs, mut marks, mut open) = (Vec::new(), Vec::new(), Vec::new());
+        simd::each_event(code, &ByteSet::new(*b"#;(){}[]"), |at| {
+            let byte = code[at];
+            match byte {
+                b'(' | b'[' | b'{' => {
+                    open.push(pairs.len());
+                    pairs.push((at, usize::MAX));
+                }
+                b')' | b']' | b'}' => {
+                    if let Some(open) = open.pop() {
+                        pairs[open].1 = at;
+                    }
+                }
+                _ => {}
+            }
+            if matches!(byte, b'#' | b';' | b'{' | b'}') {
+                marks.push(at);
+            }
+        });
+        Self { code, text, facts: &outline.lines, starts, pairs, marks }
     }
 
     fn line(&self, at: usize) -> usize {
         self.starts.partition_point(|&start| start <= at)
     }
 
-    /// The lines from `start` to `end`, with the comments directly above them.
-    fn region(&self, start: usize, end: usize, roles: Roles) -> Region {
+    /// Gives `roles` to the lines from `start` to `end`, and to the comments directly above them.
+    fn mark(&self, start: usize, end: usize, roles: Roles, found: &mut Found) {
         let mut first = self.line(start);
         let mut above = first;
         while above > 1 {
@@ -123,8 +150,10 @@ impl<'a> Source<'a> {
                 break;
             }
         }
-        let number = |line| u32::try_from(line).unwrap_or(u32::MAX);
-        Region { first: number(first), last: number(self.line(end)), roles }
+        found.lines.resize(self.starts.len(), Roles::NONE);
+        for line in &mut found.lines[first - 1..self.line(end)] {
+            *line |= roles;
+        }
     }
 
     fn skip_space(&self, at: usize) -> usize {
@@ -132,26 +161,19 @@ impl<'a> Source<'a> {
     }
 
     fn word(&self, at: usize) -> &'a str {
-        let word = |byte: &&u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'#');
-        let length = self.code[at..].iter().take_while(word).count();
+        let length = self.code[at..].iter().take_while(|&&byte| in_word(byte)).count();
         std::str::from_utf8(&self.code[at..at + length]).unwrap_or("")
     }
 
     /// The bracket that closes the one at `open`.
     fn matching(&self, open: usize) -> Option<usize> {
-        let mut depth = 0;
-        (open..self.code.len()).find(|&at| {
-            depth += match self.code[at] {
-                b'(' | b'[' | b'{' => 1,
-                b')' | b']' | b'}' => -1,
-                _ => 0,
-            };
-            depth == 0
-        })
+        let found = self.pairs.binary_search_by_key(&open, |pair| pair.0).ok()?;
+        Some(self.pairs[found].1).filter(|&close| close != usize::MAX)
     }
 
     fn rust(&self, path: &Path, found: &mut Found) {
         let mut at = 0;
+        let mut marks = self.marks.iter().copied().peekable();
         let mut pending: Option<Pending> = None;
         let mut around: Vec<Scope> = Vec::new();
         // Where the current item starts, with its attributes and without, and what those say.
@@ -184,7 +206,7 @@ impl<'a> Source<'a> {
                             let open = start
                                 + self.code[start..].iter().position(|&b| b == b'{').unwrap_or(0);
                             let end = self.matching(open).unwrap_or(self.code.len() - 1);
-                            found.regions.push(self.region(start, end, Roles::TEST));
+                            self.mark(start, end, Roles::TEST, found);
                         }
                         None => found.whole |= Roles::TEST,
                     }
@@ -197,7 +219,7 @@ impl<'a> Source<'a> {
                 if !attributes.roles.is_empty()
                     && let Some(end) = self.item_end(at)
                 {
-                    found.regions.push(self.region(item, end, attributes.roles));
+                    self.mark(item, end, attributes.roles, found);
                 }
                 said = attributes;
             }
@@ -228,7 +250,11 @@ impl<'a> Source<'a> {
                     if self.code[item..at].trim_ascii().is_empty() {
                         (item, head) = (at, at);
                     }
-                    at += self.word(at).len().max(1);
+                    // A `#` in a word, as in `r#type`, is part of it.
+                    let in_word =
+                        |mark: usize| self.code[mark] == b'#' && in_word(self.code[mark - 1]);
+                    while marks.next_if(|&mark| mark <= at || in_word(mark)).is_some() {}
+                    at = marks.peek().copied().unwrap_or(self.code.len());
                     continue;
                 }
             }
@@ -329,11 +355,15 @@ impl<'a> Source<'a> {
             if self.code.get(open) == Some(&b'{')
                 && let Some(end) = self.matching(open)
             {
-                found.regions.push(self.region(start, end, Roles::TEST));
+                self.mark(start, end, Roles::TEST, found);
                 at = end;
             }
         }
     }
+}
+
+fn in_word(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'#')
 }
 
 /// The name in `mod name` or `pub(…) mod name`.

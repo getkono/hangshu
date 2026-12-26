@@ -17,19 +17,12 @@ pub(crate) use git_attributes::{GitAttributes, read as read_git_attributes};
 
 use crate::{Facts, Issue, Language, Roles, scan::Sink};
 
-/// A run of lines, 1-based and inclusive.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Region {
-    first: u32,
-    last: u32,
-    roles: Roles,
-}
-
 /// What one file's path and text say about it.
 #[derive(Debug, Default)]
 pub(crate) struct Found {
     pub(crate) whole: Roles,
-    pub(crate) regions: Vec<Region>,
+    /// What each line is beyond that, if any line is.
+    pub(crate) lines: Vec<Roles>,
     pub(crate) generated: Option<Generated>,
     pub(crate) test_modules: Vec<PathBuf>,
     pub(crate) issues: Vec<Issue>,
@@ -37,12 +30,8 @@ pub(crate) struct Found {
 
 impl Found {
     pub(crate) fn roles(&self, line: u32) -> Roles {
-        if self.regions.is_empty() {
-            return self.whole;
-        }
-        let holding =
-            self.regions.iter().filter(|region| (region.first..=region.last).contains(&line));
-        holding.fold(self.whole, |roles, region| roles | region.roles)
+        let roles = self.lines.get(line as usize - 1);
+        roles.map_or(self.whole, |&roles| self.whole | roles)
     }
 }
 
