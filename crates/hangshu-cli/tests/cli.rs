@@ -64,6 +64,29 @@ Total         3     10     5         4       1      2
 }
 
 #[test]
+fn colour_changes_nothing_but_colour() {
+    let root = tree("colour", FILES);
+    let out = |args: &[&str], color: &[&str]| {
+        String::from_utf8(run(&root, &[args, color].concat(), "").stdout).unwrap()
+    };
+    let views: [&[&str]; 4] = [&["--tests"], &["--files"], &["--languages"], &["--lines", "a.rs"]];
+    for args in views {
+        let plain = out(args, &[]);
+        assert!(!plain.contains('\x1b'), "{args:?}");
+        assert_eq!(out(args, &["--color", "never"]), plain);
+        let coloured = out(args, &["--color", "always"]);
+        assert!(coloured.contains('\x1b'), "{args:?}");
+        let mut parts = coloured.split('\x1b');
+        let first = parts.next().unwrap().to_owned();
+        let stripped = parts.fold(first, |text, part| text + part.split_once('m').unwrap().1);
+        assert_eq!(stripped, plain);
+    }
+    for format in ["csv", "json", "jsonl"] {
+        assert!(!out(&["--format", format], &["--color", "always"]).contains('\x1b'), "{format}");
+    }
+}
+
+#[test]
 fn csv_follows_sort_and_filters() {
     let root = tree("csv", FILES);
     let header = "file,language,files,lines,code,comments,blanks\n";

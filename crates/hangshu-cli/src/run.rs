@@ -27,7 +27,7 @@ impl From<io::Error> for Error {
 pub(crate) fn run(args: &Args) -> Result<bool, Error> {
     let mut out = BufWriter::new(io::stdout().lock());
     if args.languages {
-        output::table::languages(&mut out)?;
+        output::table::languages(&mut out, output::Paint::new(args.color))?;
         out.flush()?;
         return Ok(true);
     }
@@ -99,6 +99,7 @@ fn lines(args: &Args, out: &mut impl Write) -> Result<bool, Error> {
         return Err(Error::Usage("--lines needs a file".into()));
     }
     let mut clean = true;
+    let paint = output::Paint::new(args.color);
     for path in &args.paths {
         let (name, bytes) = if path == Path::new("-") {
             (args.stdin_name.as_ref().unwrap_or(path), stdin())
@@ -106,7 +107,7 @@ fn lines(args: &Args, out: &mut impl Write) -> Result<bool, Error> {
             (path, fs::read(path))
         };
         let counted = match bytes {
-            Ok(bytes) => output::lines::write(out, args.format, name, &bytes)?,
+            Ok(bytes) => output::lines::write(out, args.format, paint, name, &bytes)?,
             Err(error) => Err(Skip::Unreadable(error)),
         };
         match counted {

@@ -6,6 +6,7 @@ use std::{
 use hangshu::{Counter, FileReport, Kind, Language, Line, Skip};
 use serde::Serialize;
 
+use super::{CODE, COMMENT, DIM, Paint};
 use crate::args::Format;
 
 #[derive(Serialize)]
@@ -22,6 +23,7 @@ struct Record<'a> {
 pub(crate) fn write(
     out: &mut impl Write,
     format: Format,
+    paint: Paint,
     path: &Path,
     bytes: &[u8],
 ) -> io::Result<Result<FileReport, Skip>> {
@@ -44,8 +46,9 @@ pub(crate) fn write(
             let names = lines.iter().map(|(line, _)| line.language.name().chars().count());
             let width = names.max().unwrap_or(0);
             for (line, text) in &lines {
-                let (number, kind, language) = (line.number, kind(line.kind), line.language);
-                let row = format!("{number:digits$}  {kind:7}  {language:width$}  {text}");
+                let (number, language) = (line.number, line.language);
+                let kind = paint.text(style(line.kind), &format!("{:7}", kind(line.kind)));
+                let row = format!("{number:digits$}  {kind}  {language:width$}  {text}");
                 writeln!(out, "{}", row.trim_end())?;
             }
         }
@@ -67,6 +70,14 @@ pub(crate) fn write(
         }
     }
     Ok(counted)
+}
+
+const fn style(kind: Kind) -> &'static str {
+    match kind {
+        Kind::Code => CODE,
+        Kind::Comment => COMMENT,
+        Kind::Blank => DIM,
+    }
 }
 
 const fn kind(kind: Kind) -> &'static str {

@@ -5,14 +5,48 @@ pub(crate) mod json;
 pub(crate) mod lines;
 pub(crate) mod table;
 
-use std::collections::BTreeMap;
+use std::{
+    collections::BTreeMap,
+    env,
+    io::{self, IsTerminal},
+};
 
 use hangshu::{Counts, FileReport, Language, Roles, Skip, TreeReport};
 
 use crate::{
-    args::{Args, Sort},
+    args::{Args, Color, Sort},
     run::Error,
 };
+
+pub(crate) const BOLD: &str = "1";
+pub(crate) const DIM: &str = "2";
+pub(crate) const NAME: &str = "36";
+pub(crate) const CODE: &str = "32";
+pub(crate) const COMMENT: &str = "34";
+
+#[derive(Clone, Copy)]
+pub(crate) struct Paint(bool);
+
+impl Paint {
+    pub(crate) fn new(color: Color) -> Self {
+        let set = |name| env::var_os(name).is_some_and(|value| !value.is_empty());
+        let dumb = || env::var_os("TERM").is_some_and(|term| term == "dumb");
+        Self(match color {
+            Color::Auto => io::stdout().is_terminal() && !set("NO_COLOR") && !dumb(),
+            Color::Always => true,
+            Color::Never => false,
+        })
+    }
+
+    /// `text` in `style`. Pad it first: the escapes would count towards its width.
+    pub(crate) fn text(self, style: &str, text: &str) -> String {
+        if self.0 && !style.is_empty() {
+            format!("\x1b[{style}m{text}\x1b[0m")
+        } else {
+            text.to_owned()
+        }
+    }
+}
 
 /// One row of a report.
 #[derive(Clone, Debug, Default)]

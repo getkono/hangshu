@@ -76,6 +76,10 @@ pub(crate) struct Args {
     #[arg(long, value_enum, default_value_t = Format::Table)]
     pub(crate) format: Format,
 
+    /// Colour what is printed for reading
+    #[arg(long, value_name = "WHEN", value_enum, default_value_t = Color::Auto)]
+    pub(crate) color: Color,
+
     /// Print every line with its kind and language, instead of totals
     #[arg(long, conflicts_with_all = ["files", "compact", "tests", "languages"])]
     pub(crate) lines: bool,
@@ -113,6 +117,14 @@ pub(crate) enum Format {
     Jsonl,
     /// One row per language, or per file with --files
     Csv,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub(crate) enum Color {
+    /// On a terminal, unless NO_COLOR is set
+    Auto,
+    Always,
+    Never,
 }
 
 const VERSION: &str = concat!(

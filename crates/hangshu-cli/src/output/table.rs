@@ -1,14 +1,12 @@
-use std::{
-    env,
-    io::{self, IsTerminal, Write},
-};
+use std::io::{self, Write};
 
 use hangshu::{Registry, TreeReport};
 
-use super::Row;
+use super::{BOLD, CODE, COMMENT, DIM, NAME, Paint, Row};
 use crate::args::Args;
 
 const HEADER: [&str; 6] = ["Files", "Lines", "Code", "Comments", "Blanks", "Tests"];
+const STYLES: [&str; 6] = ["", "", CODE, COMMENT, DIM, ""];
 
 pub(crate) fn write(out: &mut impl Write, args: &Args, report: &TreeReport) -> io::Result<()> {
     let rows = if args.files { super::files(args, report) } else { super::languages(args, report) };
@@ -26,29 +24,25 @@ pub(crate) fn write(out: &mut impl Write, args: &Args, report: &TreeReport) -> i
     let widest = cells(&total);
     let widths: Vec<_> = widest.iter().zip(HEADER).map(|(n, h)| n.len().max(h.len())).collect();
     let width = name + widths[..columns].iter().map(|width| width + 2).sum::<usize>();
-    let bold = io::stdout().is_terminal() && env::var_os("NO_COLOR").is_none_or(|v| v.is_empty());
-    let (on, off) = if bold { ("\x1b[1m", "\x1b[0m") } else { ("", "") };
-    let line = |out: &mut dyn Write, first: &str, cells: &[String; 6]| {
-        write!(out, "{first:name$}")?;
-        for (cell, width) in cells.iter().zip(&widths).take(columns) {
-            write!(out, "  {cell:>width$}")?;
+    let paint = Paint::new(args.color);
+    let line = |first: &str, cells: &[String; 6], name_style: &str, styles: [&str; 6]| {
+        let mut line = paint.text(name_style, &format!("{first:name$}"));
+        for ((cell, width), style) in cells.iter().zip(&widths).zip(styles).take(columns) {
+            line += &paint.text(style, &format!("  {cell:>width$}"));
         }
-        Ok::<_, io::Error>(())
+        line
     };
-    write!(out, "{on}")?;
-    line(out, title, &HEADER.map(String::from))?;
-    writeln!(out, "{off}\n{}", "─".repeat(width))?;
+    let bold =
+        |first: &str, cells: &[String; 6]| paint.text(BOLD, &line(first, cells, "", [""; 6]));
+    let rule = paint.text(DIM, &"─".repeat(width));
+    writeln!(out, "{}\n{rule}", bold(title, &HEADER.map(String::from)))?;
     for row in &rows {
-        line(out, &row.name, &cells(row))?;
-        writeln!(out)?;
+        writeln!(out, "{}", line(&row.name, &cells(row), NAME, STYLES))?;
     }
-    writeln!(out, "{}", "─".repeat(width))?;
-    write!(out, "{on}")?;
-    line(out, &total.name, &widest)?;
-    writeln!(out, "{off}")
+    writeln!(out, "{rule}\n{}", bold(&total.name, &widest))
 }
 
-pub(crate) fn languages(out: &mut impl Write) -> io::Result<()> {
+pub(crate) fn languages(out: &mut impl Write, paint: Paint) -> io::Result<()> {
     let mut languages: Vec<_> = Registry::builtin().languages().collect();
     languages.sort_by_key(|language| language.name().to_lowercase());
     let width = languages.iter().map(|language| language.name().chars().count()).max().unwrap_or(0);
@@ -56,7 +50,9 @@ pub(crate) fn languages(out: &mut impl Write) -> io::Result<()> {
         let extensions = language.extensions().iter().map(|extension| format!(".{extension}"));
         let names = language.filenames().iter().map(|name| (*name).to_owned());
         let files = extensions.chain(names).collect::<Vec<_>>().join(" ");
-        writeln!(out, "{}", format!("{language:width$}  {files}").trim_end())?;
+        let name = format!("{language:width$}");
+        let name = if files.is_empty() { name.trim_end() } else { &name };
+        writeln!(out, "{}", format!("{}  {files}", paint.text(NAME, name)).trim_end())?;
     }
     Ok(())
 }
