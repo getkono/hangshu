@@ -1,7 +1,7 @@
 use super::{Context, Sink, heredoc::Body};
 use crate::{
     Facts, Issue, Language,
-    language::{At, Escape, Grammar, Hole, Mode, Shape, Token},
+    language::{At, Escape, Grammar, Hole, Mode, Quick, Shape, Token},
     simd,
 };
 
@@ -159,6 +159,17 @@ impl<'a, S: Sink> Scan<'a, S> {
         found.is_some_and(|found| found.iter().eq(text.as_bytes()))
     }
 
+    /// The eight bytes from `at` on, or zeros past the end.
+    fn eight(&self, at: usize) -> u64 {
+        let rest = &self.source[at..];
+        let bytes = rest.first_chunk().copied().unwrap_or_else(|| {
+            let mut bytes = [0; 8];
+            bytes[..rest.len()].copy_from_slice(rest);
+            bytes
+        });
+        u64::from_le_bytes(bytes)
+    }
+
     pub(super) fn byte(&self, at: usize) -> u8 {
         self.source.get(at).copied().unwrap_or(b'\n')
     }
@@ -267,7 +278,15 @@ impl<'a, S: Sink> Scan<'a, S> {
                 }
             }
             let grammar = self.grammar;
-            let consumed = grammar.tokens(byte).iter().any(|token| self.token(token, at));
+            let heads = grammar.tokens(byte);
+            let here = if heads.is_empty() { 0 } else { self.eight(at) };
+            let consumed = heads.iter().any(|head| {
+                head.fits(here)
+                    && (head
+                        .quick
+                        .is_some_and(|quick| self.quick(quick, at, head.token.open.len()))
+                        || self.token(&head.token, at))
+            });
             from = if consumed { self.at } else { at + 1 };
         }
     }
@@ -336,6 +355,53 @@ impl<'a, S: Sink> Scan<'a, S> {
         self.line += inked + blank;
         self.line_start = end;
         self.at = end;
+    }
+
+    /// Consumes a token that opens at `at`, unless it takes [`Scan::token`] to read it right.
+    #[inline(always)]
+    fn quick(&mut self, quick: Quick, at: usize, open: usize) -> bool {
+        match quick {
+            Quick::Line { facts, spliced } => {
+                let end = self.next_newline(at + open);
+                if spliced && matches!(self.source[end - 1], b'\\' | b'\r') {
+                    return false;
+                }
+                self.code_to(at);
+                self.facts |= facts;
+                self.at = end;
+                self.sink.hidden(at..end);
+            }
+            Quick::Quote { close, escape, doc } => {
+                // Behind code it is no statement, so no documentation.
+                if doc && !self.facts.has(Facts::CODE) {
+                    return false;
+                }
+                let mut from = at + open;
+                let end = loop {
+                    let next = self.next_event(from);
+                    let byte = self.byte(next);
+                    if byte == b'\n' {
+                        return false;
+                    }
+                    if Some(byte) == escape {
+                        if matches!(self.byte(next + 1), b'\r' | b'\n') {
+                            return false;
+                        }
+                        from = next + 2;
+                    } else if byte == close {
+                        break next;
+                    } else {
+                        from = next + 1;
+                    }
+                };
+                self.code_to(at);
+                self.facts |= Facts::STRING;
+                self.at = end + 1;
+                self.last = end + 1;
+                self.sink.hidden(at + open..end);
+            }
+        }
+        true
     }
 
     /// Consumes `token` if it starts at `at`.

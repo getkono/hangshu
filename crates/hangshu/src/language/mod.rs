@@ -12,7 +12,7 @@ use std::sync::OnceLock;
 pub(crate) use definition::Mode;
 pub use definition::{Confidence, Definition};
 pub use detect::Detection;
-pub(crate) use grammar::Grammar;
+pub(crate) use grammar::{Grammar, Quick};
 pub use registry::Registry;
 pub use token::{At, Heredoc, Token};
 pub(crate) use token::{Escape, Hole, Shape};
