@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0](https://github.com/getkono/hangshu/compare/v0.1.0...v0.2.0) - 2026-12-26
+
+### Added
+
+- count KDL
+- recognise .c++m
+- tell .C and .H from .c and .h
+- [**breaking**] name the language of each file in CSV
+
+### Faster
+
+- size the read buffer to the file
+- settle shared extensions with fewer comparisons
+- dispatch simple tokens directly
+- count runs of plain lines from the masks
+- find Rust tests by their brackets
+
+### Fixed
+
+- count the line after a here-document's unclosed quote
+- read container ignore files as ignore lists
+
 ## [0.1.0](https://github.com/getkono/hangshu/compare/v0.0.0...v0.1.0) - 2026-12-23
 
 ### Added
