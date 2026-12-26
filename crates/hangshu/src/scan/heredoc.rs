@@ -51,7 +51,7 @@ impl<S: Sink> Scan<'_, S> {
             return false;
         };
         self.bodies.push(body);
-        self.code_to(word.end + usize::from(quoted && quote != b'\\'));
+        self.code_to(word.end + usize::from(quoted && self.byte(word.end) == quote));
         true
     }
 

@@ -535,6 +535,17 @@ fn heredocs_end_where_their_language_ends_them() {
             "a <<~1",
         ],
     );
+    check(
+        "Bash",
+        &[],
+        "
+        c|cat <<\"A
+        c|# '
+        c|A
+        #|# note
+    "
+        .trim_end(),
+    );
     let body = "<?php\n$a = <<<'A'\n# '\nAB\n  A . '#';\n# note\n";
     let mut kinds = Vec::new();
     let php = Language::named("PHP").unwrap();
