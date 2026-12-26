@@ -144,7 +144,8 @@ fn read(path: &Path, buffer: &mut Vec<u8>) -> io::Result<usize> {
     let mut filled = 0;
     loop {
         if filled == buffer.len() {
-            buffer.resize((filled.max(size) + 1).next_power_of_two(), 0);
+            let needed = (filled.max(size) + 1).next_multiple_of(64 * 1024);
+            buffer.resize(needed.max(2 * filled), 0);
         }
         match file.read(&mut buffer[filled..]) {
             // Some files, as those in `/proc`, claim to be empty.
