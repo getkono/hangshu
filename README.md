@@ -21,7 +21,7 @@ Total                    4698  2719653  1654726    660939  403988  714669
 - Every line is counted once, so the numbers add up, embedded languages included.
 - Each line can be inspected: its kind, its language, and whether it is test code.
 - What cannot be read with certainty is [reported](docs/counting.md), not hidden.
-- About [three times as fast](docs/performance.md) as tokei.
+- [Three to four times as fast](docs/performance.md) as tokei on large C and Python trees.
 
 ## Library
 
